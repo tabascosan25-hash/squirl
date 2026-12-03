@@ -295,6 +295,8 @@ if (!DEMO) {
     },
     async createListing(row){ const { error } = await sb.from('listings').insert(row); if (error) throw error; },
     async setStatus(id, status){ const { error } = await sb.from('listings').update({ status }).eq('id', id); if (error) throw error; },
+    async updateListing(id, row){ const { error } = await sb.from('listings').update(row).eq('id', id); if (error) throw error; },
+    async removePhotos(paths){ if (paths.length) await sb.storage.from('photos').remove(paths); },
     async deleteListing(l){
       if (l.photos?.length) await sb.storage.from('photos').remove(l.photos);
       const { error } = await sb.from('listings').delete().eq('id', l.id); if (error) throw error;
@@ -333,6 +335,8 @@ if (!DEMO) {
     async upload(_u, blob){ return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
     async createListing(row){ L.unshift({ id:String(Math.random()), seller_id: me.id, created_at:new Date().toISOString(), status:'Available', ...row }); },
     async setStatus(id, status){ L.find(l => l.id === id).status = status; },
+    async updateListing(id, row){ Object.assign(L.find(l => l.id === id), row); },
+    async removePhotos(){},
     async deleteListing(l){ L = L.filter(x => x.id !== l.id); }
   };
 }
@@ -427,6 +431,7 @@ async function renderItem(l){
       <div class="who"><b>${esc(l.seller_name)}${mine?' (you)':''}</b><span>Listed ${ago(l.created_at)}${l.contact?` · Contact: ${esc(l.contact)}`:''}</span></div></div>
     ${mine ? `<div class="owner-tools"><b style="font-size:13px">Your listing:</b>
       <select id="stSel">${['Available','Reserved','Sold'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select>
+      <button class="btn small ghost" id="editBtn">Edit</button>
       <button class="btn small ghost" id="delBtn">Delete</button></div>` : ''}
     ${top ? `<div class="topoffer">🏷️ <span>Top offer <b>${money(top.offer)}</b> by ${esc(top.user_name)}</span></div>` : ''}
     <h3>Questions &amp; offers (${comments.length})</h3>
@@ -448,6 +453,7 @@ async function renderItem(l){
   const gal = $('#gal');
   if (gal && $('#dots')) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); [...$('#dots').children].forEach((d,k)=>d.classList.toggle('on',k===i)); }, { passive:true });
   $('#stSel')?.addEventListener('change', async e => { try { await api.setStatus(l.id, e.target.value); l.status = e.target.value; toast('Marked ' + l.status); render(); renderItem(l); } catch(err){ toast('Could not update: ' + err.message); } });
+  $('#editBtn')?.addEventListener('click', () => openSell(l));
   $('#delBtn')?.addEventListener('click', async () => { if (!confirm('Delete this listing and its comments?')) return; try { await api.deleteListing(l); closeAll(); await refresh(); toast('Listing deleted'); } catch(err){ toast('Could not delete: ' + err.message); } });
   $('#clist').addEventListener('click', async e => { const id = e.target.dataset?.del; if (!id) return; try { await api.deleteComment(id); await afterComment(l); } catch(err){ toast('Could not delete'); } });
   $('#cForm')?.addEventListener('submit', async e => {
@@ -481,10 +487,24 @@ async function shrink(file, max=1280, q=0.8){
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return await new Promise(r => c.toBlob(r, 'image/jpeg', q));
 }
-function openSell(){
+let editing = null;
+function openSell(l){
+  editing = l && l.id ? l : null;
   picked = []; $('#sellForm').reset(); $('#sellErr').textContent = '';
   $('#fCat').innerHTML = `<option value="">Choose a category…</option>` + CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('');
-  if (S.cat !== 'All') $('#fCat').value = S.cat;
+  if (editing) {
+    picked = (editing.photos || []).map(path => ({ path, url: api.photoUrl(path) }));
+    $('#fTitle').value = editing.title || '';
+    $('#fPrice').value = editing.price == null ? '' : Number(editing.price);
+    $('#fCond').value = editing.condition || 'Good';
+    $('#fObo').checked = !!editing.obo;
+    $('#fCat').value = editing.category || '';
+    $('#fDesc').value = editing.description || '';
+    $('#fContact').value = editing.contact || '';
+    $('#itemOverlay').classList.add('hidden');
+  } else if (S.cat !== 'All') $('#fCat').value = S.cat;
+  $('#sellHead').textContent = editing ? 'Edit listing' : 'List an item';
+  $('#sellSubmit').textContent = editing ? 'Save changes' : 'Post listing';
   renderSlots(); $('#sellOverlay').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
 $('#photoSlots').addEventListener('click', e => {
@@ -502,16 +522,26 @@ $('#sellForm').addEventListener('submit', async e => {
   const title = $('#fTitle').value.trim(), cat = $('#fCat').value, pr = $('#fPrice').value;
   const err = !title ? 'Add a title.' : !cat ? 'Choose a category.' : (pr !== '' && Number(pr) < 0) ? 'Price can’t be negative.' : '';
   if (err) return $('#sellErr').textContent = err;
-  const btn = $('#sellSubmit'); btn.disabled = true; btn.textContent = picked.length ? 'Uploading photos…' : 'Posting…';
+  const btn = $('#sellSubmit'); btn.disabled = true; btn.textContent = picked.some(p => p.blob) ? 'Uploading photos…' : 'Saving…';
   try {
     const photos = [];
-    for (const p of picked) photos.push(await api.upload(S.user.id, p.blob));
-    btn.textContent = 'Posting…';
-    await api.createListing({ seller_name:userName(S.user), title, price: pr === '' ? null : Number(pr), obo: $('#fObo').checked,
-      category: cat, condition: $('#fCond').value, description: $('#fDesc').value.trim(), contact: $('#fContact').value.trim(), photos });
-    closeAll(); S.cat = 'All'; S.mine = false; await refresh(); toast('Posted! 🎉');
-  } catch(ex){ $('#sellErr').textContent = 'Could not post: ' + (ex.message || ex); }
-  finally { btn.disabled = false; btn.textContent = 'Post listing'; }
+    for (const p of picked) photos.push(p.path || await api.upload(S.user.id, p.blob));
+    const row = { title, price: pr === '' ? null : Number(pr), obo: $('#fObo').checked,
+      category: cat, condition: $('#fCond').value, description: $('#fDesc').value.trim(), contact: $('#fContact').value.trim(), photos };
+    if (editing) {
+      const id = editing.id, dropped = (editing.photos || []).filter(x => !photos.includes(x));
+      await api.updateListing(id, row);
+      try { await api.removePhotos(dropped); } catch {}
+      editing = null; $('#sellOverlay').classList.add('hidden'); await refresh();
+      const fresh = S.listings.find(x => x.id === id);
+      if (fresh) { $('#itemHead').textContent = fresh.title; await renderItem(fresh); $('#itemOverlay').classList.remove('hidden'); } else closeAll();
+      toast('Saved ✓');
+    } else {
+      await api.createListing({ seller_name:userName(S.user), ...row });
+      closeAll(); S.cat = 'All'; S.mine = false; await refresh(); toast('Posted! 🎉');
+    }
+  } catch(ex){ $('#sellErr').textContent = (editing ? 'Could not save: ' : 'Could not post: ') + (ex.message || ex); }
+  finally { btn.disabled = false; btn.textContent = editing ? 'Save changes' : 'Post listing'; }
 });
 
 /* ---------------- Wiring ---------------- */
