@@ -239,7 +239,8 @@ h3{font-size:15px;margin:18px 0 8px}
           <label class="check"><input type="checkbox" id="fObo"> Open to offers (or best offer)</label>
           <div class="help">Leave price empty to let buyers make offers in the comments.</div>
         </div>
-        <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+        <div class="field"><label for="fCat">Category</label><select id="fCat"></select>
+          <div class="help" style="margin-top:6px">Plugs in (fridge, microwave, lamp, fan) → Electronics &amp; Appliances · Dishes, pots, utensils → Kitchen &amp; Dining · Baskets, drawers, organizers → Furniture &amp; Storage</div></div>
         <div class="field"><label for="fDesc">Description <span class="help">— size, brand, pickup spot &amp; timing</span></label><textarea id="fDesc" maxlength="1500"></textarea></div>
         <div class="field"><label for="fContact">Contact <span class="help">— optional, e.g. IG handle. Buyers can also just comment.</span></label><input type="text" id="fContact" maxlength="100" placeholder="@your_ig"></div>
         <div id="sellErr" class="err"></div>
@@ -253,8 +254,8 @@ h3{font-size:15px;margin:18px 0 8px}
 
 <script>
 (() => {
-const CATEGORIES = ['Furniture','Appliances','Electronics','Bedding & Linens','Room Decor','Clothing & Accessories','Textbooks & School Supplies','Kitchen & Dining','Sports & Music','Other'];
-const CAT_ICON = {'Furniture':'🪑','Appliances':'🧊','Electronics':'💡','Bedding & Linens':'🛏️','Room Decor':'🖼️','Clothing & Accessories':'👕','Textbooks & School Supplies':'📚','Kitchen & Dining':'🍳','Sports & Music':'🎸','Other':'📦'};
+const CATEGORIES = ['Furniture & Storage','Electronics & Appliances','Kitchen & Dining','Bedding & Linens','Room Decor','Clothing & Accessories','Textbooks & School Supplies','Sports & Music','Other'];
+const CAT_ICON = {'Furniture & Storage':'🪑','Electronics & Appliances':'💡','Bedding & Linens':'🛏️','Room Decor':'🖼️','Clothing & Accessories':'👕','Textbooks & School Supplies':'📚','Kitchen & Dining':'🍳','Sports & Music':'🎸','Other':'📦'};
 const cfg = window.SQUIRL_CONFIG;
 const DOMAIN = cfg.SCHOOL_DOMAIN.toLowerCase();
 const DEMO = !cfg.SUPABASE_URL || cfg.SUPABASE_URL.startsWith('YOUR') || !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.startsWith('YOUR');
@@ -308,8 +309,8 @@ if (!DEMO) {
   const svg = (emoji, bg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><text x="200" y="245" font-size="150" text-anchor="middle">${emoji}</text></svg>`);
   const h = n => new Date(Date.now() - n*3600e3).toISOString();
   let L = [
-    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2) },
-    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5) },
+    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2) },
+    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5) },
     { id:'3', seller_id:'u3', seller_name:'Jordan Lee', title:'Twin XL comforter', price:10, obo:false, category:'Bedding & Linens', condition:'Good', description:'Machine washable, gray.', contact:'', photos:[svg('🛏️','#f3e6d8')], status:'Reserved', created_at:h(26) },
     { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('📚','#f7f0d9')], status:'Available', created_at:h(50) },
     { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('🎸','#f7e0d9')], status:'Sold', created_at:h(90) },
