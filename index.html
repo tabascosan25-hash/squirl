@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Squirl · DePauw Thrift</title>
 <meta name="theme-color" content="#8a4b1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squirl">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐿️</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -157,6 +161,9 @@ h3{font-size:15px;margin:18px 0 8px}
 .n-item .n-ic{font-size:18px;flex:none}
 .n-item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .n-empty{padding:14px 10px;color:var(--muted);font-size:13px}
+.push-row{margin:2px 4px 6px;padding:10px;border-radius:10px;background:#eef6f0;font-size:13px;color:#245b3a;line-height:1.4}
+.push-row button{margin-top:6px}
+.push-row .lnk{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:12px;margin:0}
 </style>
 </head>
 <body>
@@ -314,6 +321,8 @@ if (!DEMO) {
     async deleteComment(id){ const { error } = await sb.from('comments').delete().eq('id', id); if (error) throw error; },
     async notifications(){ const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending:false }).limit(40); if (error) throw error; return data; },
     async markNotificationsRead(){ const { error } = await sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null); if (error) throw error; },
+    async savePush(sub){ const k = sub.keys || {}; const { error } = await sb.from('push_subscriptions').upsert({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth }, { onConflict:'endpoint' }); if (error) throw error; },
+    async deletePush(endpoint){ const { error } = await sb.from('push_subscriptions').delete().eq('endpoint', endpoint); if (error) throw error; },
     async upload(userId, blob){
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
       const { error } = await sb.storage.from('photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
@@ -364,6 +373,7 @@ if (!DEMO) {
     async deleteComment(id){ C = C.filter(c => c.id !== id); },
     async notifications(){ return [...N].sort((a,b) => b.created_at.localeCompare(a.created_at)); },
     async markNotificationsRead(){ N.forEach(n => { n.read_at = n.read_at || new Date().toISOString(); }); },
+    async savePush(){}, async deletePush(){},
     async upload(_u, blob){ return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
     async createListing(row){ L.unshift({ id:String(Math.random()), seller_id: me.id, created_at:new Date().toISOString(), status:'Available', ...row }); },
     async setStatus(id, status){ L.find(l => l.id === id).status = status; },
@@ -398,6 +408,7 @@ async function handleSession(session){
   await refresh();
   openFromHash();
   loadNotifs();
+  if (S.pushOn) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(sub => sub && api.savePush(sub.toJSON())).catch(() => {});
 }
 function showGate(){ $('#app').classList.add('hidden'); $('#gate').classList.remove('hidden'); closeAll(); }
 
@@ -455,7 +466,7 @@ function renderBell(){
   const unread = S.notifs.filter(n => !n.read_at).length;
   $('#bellDot').textContent = unread > 9 ? '9+' : unread;
   $('#bellDot').classList.toggle('hidden', !unread);
-  $('#notifs').innerHTML = `<h4>Notifications</h4>` + (S.notifs.length ? S.notifs.map(n => { const [ic, txt] = nText(n);
+  $('#notifs').innerHTML = `<h4>Notifications</h4>` + pushRowHtml() + (S.notifs.length ? S.notifs.map(n => { const [ic, txt] = nText(n);
     return `<button class="n-item ${n.read_at ? '' : 'unread'}" data-lid="${esc(n.listing_id || '')}"><span class="n-ic">${ic}</span><span>${txt}<small>${ago(n.created_at)}</small></span></button>`; }).join('')
     : `<div class="n-empty">Nothing yet. You'll get updates here when someone comments or offers on your items, the seller replies, a higher offer comes in, or an item you commented on is reserved or sold.</div>`);
 }
@@ -464,6 +475,41 @@ async function loadNotifs(){
   try { S.notifs = await api.notifications(); } catch(e){ console.error(e); }
   renderBell();
 }
+/* ---- Push notifications (phone/computer alerts) ---- */
+const VAPID_PUBLIC_KEY = 'BGp6pw9LViPEm8kdfzAzyGtqRkD5zaEFxqfyor--1C70aXdaPj4GNVS6u9GhuN_oOZbOSJR9fUDuSuf77_OhfkQ';
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+S.pushOn = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(checkPush).catch(e => console.error('sw', e));
+async function checkPush(){
+  if (!pushSupported) return;
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); S.pushOn = !!sub && Notification.permission === 'granted'; } catch {}
+  renderBell();
+}
+function pushRowHtml(){
+  if (DEMO) return '';
+  if (pushSupported && Notification.permission === 'denied') return `<div class="push-row">🔕 Notifications are blocked for Squirl in your ${isIOS ? 'iPhone Settings → Notifications → Squirl' : 'browser site settings'}. Turn them back on there to get alerts.</div>`;
+  if (pushSupported && S.pushOn) return `<div class="push-row">📲 Push alerts are on for this device. <button class="lnk" data-push="off">Turn off</button></div>`;
+  if (pushSupported) return `<div class="push-row">📲 Get an alert on this device when there's news about your items.<br><button class="btn small" data-push="on">Turn on push alerts</button></div>`;
+  if (isIOS && !isStandalone) return `<div class="push-row">📲 Want alerts on your iPhone? In Safari tap <b>Share</b> → <b>Add to Home Screen</b>, open Squirl from your home screen, sign in, and tap 🔔 here to turn alerts on.</div>`;
+  return '';
+}
+function b64ToBytes(b64){ const pad = '='.repeat((4 - b64.length % 4) % 4); const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); }
+async function enablePush(){
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { renderBell(); return toast('Notifications were not allowed'); }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) });
+  await api.savePush(sub.toJSON());
+  S.pushOn = true; renderBell(); toast('Push alerts are on 📲');
+}
+async function disablePush(){
+  const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await api.deletePush(sub.endpoint); } catch {} await sub.unsubscribe(); }
+  S.pushOn = false; renderBell(); toast('Push alerts are off');
+}
+
 setInterval(() => { if (document.visibilityState === 'visible') loadNotifs(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadNotifs(); });
 
@@ -642,8 +688,10 @@ $('#bellBtn').addEventListener('click', async e => {
     $('#bellDot').classList.add('hidden');   // keep the highlight in the open list until it is closed
   }
 });
-$('#notifs').addEventListener('click', e => {
+$('#notifs').addEventListener('click', async e => {
   e.stopPropagation();
+  const pb = e.target.closest('[data-push]');
+  if (pb) { pb.disabled = true; try { await (pb.dataset.push === 'on' ? enablePush() : disablePush()); } catch(err){ console.error(err); toast('Could not change alerts: ' + (err.message || err)); renderBell(); } return; }
   const b = e.target.closest('[data-lid]'); if (!b) return;
   $('#notifs').classList.add('hidden');
   if (b.dataset.lid) openItem(b.dataset.lid);
