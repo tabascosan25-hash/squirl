@@ -147,6 +147,16 @@ h3{font-size:15px;margin:18px 0 8px}
 .menu button,.menu div{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer}
 .menu div{cursor:default;color:var(--muted);font-size:12.5px}
 .menu button:hover{background:var(--brand-soft)}
+.bell{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:16px;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.bell .dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d1453b;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.notifs{position:absolute;right:16px;top:52px;width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);padding:6px;z-index:31}
+.notifs h4{margin:6px 10px 6px;font-size:14px}
+.n-item{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.n-item:hover{background:var(--brand-soft)}
+.n-item.unread{background:#fff4ea}
+.n-item .n-ic{font-size:18px;flex:none}
+.n-item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.n-empty{padding:14px 10px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -183,6 +193,7 @@ h3{font-size:15px;margin:18px 0 8px}
     <div class="bar">
       <a class="logo" href="#" id="homeLink">🐿️ Squirl <small>DePauw</small></a>
       <div class="spacer"></div>
+      <button class="bell" id="bellBtn" aria-label="Notifications">🔔<span class="dot hidden" id="bellDot"></span></button>
       <button class="btn small ghost" id="mineBtn">My items</button>
       <button class="avatar" id="meBtn" aria-label="Account"></button>
     </div>
@@ -190,6 +201,7 @@ h3{font-size:15px;margin:18px 0 8px}
       <div id="menuWho"></div>
       <button id="signOutBtn">Sign out</button>
     </div>
+    <div id="notifs" class="notifs hidden" role="dialog" aria-label="Notifications"></div>
   </header>
 
   <div class="tools">
@@ -300,6 +312,8 @@ if (!DEMO) {
       if (error) throw error;
     },
     async deleteComment(id){ const { error } = await sb.from('comments').delete().eq('id', id); if (error) throw error; },
+    async notifications(){ const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending:false }).limit(40); if (error) throw error; return data; },
+    async markNotificationsRead(){ const { error } = await sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null); if (error) throw error; },
     async upload(userId, blob){
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
       const { error } = await sb.storage.from('photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
@@ -333,6 +347,10 @@ if (!DEMO) {
     { id:'c3', listing_id:'1', user_id:'u2', user_name:'Maya Chen', body:'Thanks both! Sam, DM me', offer:null, created_at:h(.5) },
     { id:'c4', listing_id:'2', user_id:'u4', user_name:'Ava R', body:'Is it still available?', offer:null, created_at:h(3) },
   ];
+  let N = [
+    { id:'n1', user_id:'demo-me', listing_id:'2', kind:'comment', actor_name:'Ava R', amount:null, listing_title:'Monitor 24" 1080p', detail:null, read_at:null, created_at:h(3) },
+    { id:'n2', user_id:'demo-me', listing_id:'1', kind:'outbid', actor_name:'Sam P', amount:35, listing_title:'Mini fridge 3.2 cu ft', detail:null, read_at:null, created_at:h(1) },
+  ];
   let session = null; let authCb = () => {};
   api = {
     photoUrl: p => p,
@@ -344,6 +362,8 @@ if (!DEMO) {
     async comments(id){ const l = L.find(x => x.id === id); return C.filter(c => c.listing_id === id).map(c => ({ ...c, contact: (c.user_id === me.id || l?.seller_id === me.id) ? (c.contact || null) : null })); },
     async addComment(row){ C.push({ id:'c'+Math.random(), user_id: me.id, created_at:new Date().toISOString(), ...row }); },
     async deleteComment(id){ C = C.filter(c => c.id !== id); },
+    async notifications(){ return [...N].sort((a,b) => b.created_at.localeCompare(a.created_at)); },
+    async markNotificationsRead(){ N.forEach(n => { n.read_at = n.read_at || new Date().toISOString(); }); },
     async upload(_u, blob){ return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
     async createListing(row){ L.unshift({ id:String(Math.random()), seller_id: me.id, created_at:new Date().toISOString(), status:'Available', ...row }); },
     async setStatus(id, status){ L.find(l => l.id === id).status = status; },
@@ -377,6 +397,7 @@ async function handleSession(session){
   $('#menuWho').textContent = S.user.email;
   await refresh();
   openFromHash();
+  loadNotifs();
 }
 function showGate(){ $('#app').classList.add('hidden'); $('#gate').classList.remove('hidden'); closeAll(); }
 
@@ -416,6 +437,35 @@ async function refresh(){
   catch(e){ console.error(e); toast('Could not load listings: ' + (e.message||e)); }
   render();
 }
+
+/* ---------------- Notifications ---------------- */
+S.notifs = [];
+function nText(n){
+  const t = `<b>${esc(n.listing_title || 'an item')}</b>`, who = esc(n.actor_name || 'Someone');
+  switch (n.kind) {
+    case 'offer':   return ['🏷️', `${who} offered ${money(n.amount)} on ${t}`];
+    case 'comment': return ['💬', `${who} commented on ${t}`];
+    case 'reply':   return ['↩️', `The seller replied on ${t}`];
+    case 'outbid':  return ['⬆️', `New higher offer (${money(n.amount)}) on ${t}`];
+    case 'status':  return ['📦', `${t} is now ${esc(n.detail || 'updated')}`];
+    default:        return ['🔔', `Update on ${t}`];
+  }
+}
+function renderBell(){
+  const unread = S.notifs.filter(n => !n.read_at).length;
+  $('#bellDot').textContent = unread > 9 ? '9+' : unread;
+  $('#bellDot').classList.toggle('hidden', !unread);
+  $('#notifs').innerHTML = `<h4>Notifications</h4>` + (S.notifs.length ? S.notifs.map(n => { const [ic, txt] = nText(n);
+    return `<button class="n-item ${n.read_at ? '' : 'unread'}" data-lid="${esc(n.listing_id || '')}"><span class="n-ic">${ic}</span><span>${txt}<small>${ago(n.created_at)}</small></span></button>`; }).join('')
+    : `<div class="n-empty">Nothing yet. You'll get updates here when someone comments or offers on your items, the seller replies, a higher offer comes in, or an item you commented on is reserved or sold.</div>`);
+}
+async function loadNotifs(){
+  if (!S.user) return;
+  try { S.notifs = await api.notifications(); } catch(e){ console.error(e); }
+  renderBell();
+}
+setInterval(() => { if (document.visibilityState === 'visible') loadNotifs(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadNotifs(); });
 
 /* ---------------- Item page ---------------- */
 async function openItem(id, push=true){
@@ -578,8 +628,26 @@ $('#grid').addEventListener('click', e => { const c = e.target.closest('.card');
 $('#sellBtn').addEventListener('click', openSell);
 $('#mineBtn').addEventListener('click', () => { S.mine = !S.mine; render(); });
 $('#homeLink').addEventListener('click', e => { e.preventDefault(); S.cat='All'; S.q=''; S.mine=false; $('#q').value=''; closeAll(); render(); window.scrollTo(0,0); });
-$('#meBtn').addEventListener('click', e => { e.stopPropagation(); $('#menu').classList.toggle('hidden'); });
-document.addEventListener('click', () => $('#menu').classList.add('hidden'));
+$('#meBtn').addEventListener('click', e => { e.stopPropagation(); $('#notifs').classList.add('hidden'); $('#menu').classList.toggle('hidden'); });
+document.addEventListener('click', () => { $('#menu').classList.add('hidden'); $('#notifs').classList.add('hidden'); });
+$('#bellBtn').addEventListener('click', async e => {
+  e.stopPropagation(); $('#menu').classList.add('hidden');
+  const panel = $('#notifs'); const opening = panel.classList.contains('hidden');
+  panel.classList.toggle('hidden');
+  if (!opening) return;
+  await loadNotifs();
+  if (S.notifs.some(n => !n.read_at)) {
+    try { await api.markNotificationsRead(); } catch(err){ console.error(err); }
+    S.notifs.forEach(n => { n.read_at = n.read_at || new Date().toISOString(); });
+    $('#bellDot').classList.add('hidden');   // keep the highlight in the open list until it is closed
+  }
+});
+$('#notifs').addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-lid]'); if (!b) return;
+  $('#notifs').classList.add('hidden');
+  if (b.dataset.lid) openItem(b.dataset.lid);
+});
 $('#signOutBtn').addEventListener('click', () => api.signOut());
 $('#signInBtn').addEventListener('click', async () => { $('#gateErr').textContent=''; try { await api.signIn(); } catch(e){ $('#gateErr').textContent = 'Sign-in failed: ' + (e.message||e); } });
 
