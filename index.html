@@ -59,6 +59,11 @@ main{max-width:1100px;margin:0 auto;padding:6px 16px 90px}
 .badge.reserved{background:var(--warn)}
 .badge.sold{background:var(--bad)}
 .badge.offer{left:auto;right:8px;background:var(--brand-2)}
+.badge.dl{top:auto;bottom:8px}
+.deadline{margin:8px 0 4px;padding:9px 12px;border-radius:12px;background:#fff4ea;border:1px solid #f3d7bd;font-size:13.5px}
+.deadline.past{background:#f3efe9;border-color:var(--line);color:var(--muted)}
+.d-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.offer-tag.late{background:#8a7f75}
 .meta{padding:9px 10px 11px}
 .price{font-weight:800;font-size:16px}
 .title{font-size:13.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -121,7 +126,7 @@ h3{font-size:15px;margin:18px 0 8px}
 .field{margin-bottom:14px}
 .field label{display:block;font-weight:650;font-size:13.5px;margin-bottom:5px}
 .field .help{font-weight:400;color:var(--muted);font-size:12px}
-.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);outline:0}
+.field input[type=text],.field input[type=number],.field input[type=datetime-local],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);outline:0}
 .field textarea{min-height:90px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand-2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -141,6 +146,8 @@ h3{font-size:15px;margin:18px 0 8px}
 .gate-box{max-width:380px;text-align:center}
 .gate-box .big{font-size:64px}
 .gate-box h1{font-size:30px;margin:6px 0 4px;color:var(--brand);letter-spacing:-.02em}
+.acro{margin:0 0 10px!important;font-size:13px;letter-spacing:.04em;color:var(--muted)}
+.acro b{color:var(--brand);font-size:15px}
 .gate-box p{color:var(--muted);margin:6px 0 20px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:999px;padding:11px 20px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
 .gate-box .fine{font-size:12px;margin-top:22px}
@@ -184,6 +191,7 @@ h3{font-size:15px;margin:18px 0 8px}
   <div class="gate-box">
     <div class="big">🐿️</div>
     <h1>Squirl</h1>
+    <p class="acro" aria-label="Sell Quick In Real Life"><b>S</b>ell <b>Qu</b>ick <b>I</b>n <b>R</b>eal <b>L</b>ife</p>
     <p>DePauw's campus thrift store. Buy, sell, and give away dorm stuff — without leaving campus.</p>
     <button class="gbtn" id="signInBtn">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -253,14 +261,13 @@ h3{font-size:15px;margin:18px 0 8px}
         </div>
         <div class="field"><label for="fTitle">Title</label><input type="text" id="fTitle" maxlength="80" placeholder="e.g. Mini fridge (3.2 cu ft)" required></div>
         <div class="two">
-          <div class="field"><label for="fPrice">Price ($)</label><input type="number" id="fPrice" min="0" step="1" inputmode="decimal" placeholder="0 = free"></div>
+          <div class="field"><label for="fPrice">Asking price ($)</label><input type="number" id="fPrice" min="0" step="1" inputmode="decimal" placeholder="Empty = offers only"></div>
           <div class="field"><label for="fCond">Condition</label>
             <select id="fCond"><option>New</option><option>Like new</option><option selected>Good</option><option>Fair</option></select></div>
         </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" id="fObo"> Open to offers (or best offer)</label>
-          <div class="help">Leave price empty to let buyers make offers in the comments.</div>
-        </div>
+        <div style="margin:-8px 0 14px;font-size:12px;color:var(--muted)">Buyers can offer above or below your asking price. 0 = free.</div>
+        <div class="field"><label for="fDeadline">Best offer deadline <span class="help">— offers after this are marked late. You can extend it anytime.</span></label>
+          <input type="datetime-local" id="fDeadline" required></div>
         <div class="field"><label for="fCat">Category</label><select id="fCat"></select>
           <div class="help" style="margin-top:6px">Plugs in (fridge, microwave, lamp, fan) → Electronics &amp; Appliances · Dishes, pots, utensils → Kitchen &amp; Dining · Baskets, drawers, organizers → Furniture &amp; Storage</div></div>
         <div class="field"><label for="fDesc">Description <span class="help">— size, brand, pickup spot &amp; timing</span></label><textarea id="fDesc" maxlength="1500"></textarea></div>
@@ -287,6 +294,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const money = n => n == null ? null : (Number(n) === 0 ? 'Free' : '$' + Number(n).toLocaleString(undefined,{maximumFractionDigits:2}));
 const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; if (s < 86400*30) return Math.floor(s/86400)+'d ago'; return new Date(iso).toLocaleDateString(); };
 const initials = n => ((n||'').replace(/[^\p{L}\s]/gu,'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('') || '?').toUpperCase();
+const thumbPath = p => p.replace(/\.jpg$/, '_t.jpg');
+function defaultDeadline(){ const d = new Date(); d.setDate(d.getDate() + 14); d.setHours(20, 0, 0, 0); return d; }
+function toLocalInput(d){ const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
+const fmtDeadline = iso => new Date(iso).toLocaleString('en-US', { weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+function timeLeft(iso){ const m = Math.round((new Date(iso) - Date.now()) / 60000); if (m <= 0) return null;
+  const d = Math.floor(m / 1440), hr = Math.floor(m % 1440 / 60), mi = m % 60;
+  return d ? `${d}d ${hr}h` : hr ? `${hr}h ${mi}m` : `${mi}m`; }
 function lastContact(){ try { return localStorage.getItem('squirl_contact') || S.user?.email || ''; } catch { return S.user?.email || ''; } }
 function saveContact(v){ try { localStorage.setItem('squirl_contact', v); } catch {} }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'),2600); }
@@ -296,8 +310,9 @@ let api;
 if (!DEMO) {
   const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   const photoUrl = p => sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+  const thumbUrl = p => photoUrl(thumbPath(p));
   api = {
-    photoUrl,
+    photoUrl, thumbUrl,
     async session(){ const { data } = await sb.auth.getSession(); return data.session; },
     onAuth(cb){ sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => cb(s), 0); }); },  // defer: querying inside this callback deadlocks supabase-js
     async signIn(){
@@ -323,17 +338,20 @@ if (!DEMO) {
     async markNotificationsRead(){ const { error } = await sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null); if (error) throw error; },
     async savePush(sub){ const k = sub.keys || {}; const { error } = await sb.from('push_subscriptions').upsert({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth }, { onConflict:'endpoint' }); if (error) throw error; },
     async deletePush(endpoint){ const { error } = await sb.from('push_subscriptions').delete().eq('endpoint', endpoint); if (error) throw error; },
-    async upload(userId, blob){
+    async upload(userId, blob, tblob){
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
-      const { error } = await sb.storage.from('photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
-      if (error) throw error; return path;
+      const opts = { contentType:'image/jpeg', upsert:false, cacheControl:'31536000' };   // photos never change, so phones can keep them
+      const { error } = await sb.storage.from('photos').upload(path, blob, opts);
+      if (error) throw error;
+      if (tblob) await sb.storage.from('photos').upload(thumbPath(path), tblob, opts);   // small copy for the grid
+      return path;
     },
     async createListing(row){ const { error } = await sb.from('listings').insert(row); if (error) throw error; },
     async setStatus(id, status){ const { error } = await sb.from('listings').update({ status }).eq('id', id); if (error) throw error; },
     async updateListing(id, row){ const { error } = await sb.from('listings').update(row).eq('id', id); if (error) throw error; },
-    async removePhotos(paths){ if (paths.length) await sb.storage.from('photos').remove(paths); },
+    async removePhotos(paths){ if (paths.length) await sb.storage.from('photos').remove([...paths, ...paths.map(thumbPath)]); },
     async deleteListing(l){
-      if (l.photos?.length) await sb.storage.from('photos').remove(l.photos);
+      if (l.photos?.length) await sb.storage.from('photos').remove([...l.photos, ...l.photos.map(thumbPath)]);
       const { error } = await sb.from('listings').delete().eq('id', l.id); if (error) throw error;
     }
   };
@@ -342,13 +360,14 @@ if (!DEMO) {
   const me = { id:'demo-me', email:'you@depauw.edu', user_metadata:{ full_name:'You (demo)' } };
   const svg = (emoji, bg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><text x="200" y="245" font-size="150" text-anchor="middle">${emoji}</text></svg>`);
   const h = n => new Date(Date.now() - n*3600e3).toISOString();
+  const hf = n => new Date(Date.now() + n*3600e3).toISOString();
   let L = [
-    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2) },
-    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5) },
+    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2), offer_deadline:hf(30) },
+    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5), offer_deadline:hf(-3) },
     { id:'3', seller_id:'u3', seller_name:'Jordan Lee', title:'Twin XL comforter', price:10, obo:false, category:'Bedding & Linens', condition:'Good', description:'Machine washable, gray.', contact:'', photos:[svg('🛏️','#f3e6d8')], status:'Reserved', created_at:h(26) },
-    { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('📚','#f7f0d9')], status:'Available', created_at:h(50) },
+    { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('📚','#f7f0d9')], status:'Available', created_at:h(50), offer_deadline:hf(300) },
     { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('🎸','#f7e0d9')], status:'Sold', created_at:h(90) },
-    { id:'6', seller_id:'u2', seller_name:'Maya Chen', title:'Desk lamp', price:8, obo:false, category:'Room Decor', condition:'Like new', description:'', contact:'', photos:[], status:'Available', created_at:h(120) },
+    { id:'6', seller_id:'u2', seller_name:'Maya Chen', title:'Desk lamp', price:8, obo:false, category:'Room Decor', condition:'Like new', description:'', contact:'', photos:[], status:'Available', created_at:h(120), offer_deadline:hf(200) },
   ];
   let C = [
     { id:'c1', listing_id:'1', user_id:'u3', user_name:'Jordan Lee', body:'Would you take $30?', offer:30, created_at:h(1.5) },
@@ -362,7 +381,7 @@ if (!DEMO) {
   ];
   let session = null; let authCb = () => {};
   api = {
-    photoUrl: p => p,
+    photoUrl: p => p, thumbUrl: p => p,
     async session(){ return session; },
     onAuth(cb){ authCb = cb; },
     async signIn(){ session = { user: me }; authCb(session); },
@@ -417,7 +436,8 @@ function renderChips(){
   const cats = ['All', ...CATEGORIES];
   $('#chips').innerHTML = cats.map(c => `<button class="chip" aria-pressed="${S.cat===c}" data-cat="${esc(c)}">${c==='All'?'✨ All':(CAT_ICON[c]+' '+esc(c))}</button>`).join('');
 }
-function priceLabel(l){ const m = money(l.price); if (m == null) return 'Make an offer'; return m + (l.obo && Number(l.price) > 0 ? ' OBO' : ''); }
+function priceLabel(l){ const m = money(l.price); return m == null ? 'Make an offer' : m; }
+function priceSub(l){ return l.price == null ? 'No asking price — send your best offer' : Number(l.price) === 0 ? 'Free — ask for it in the comments' : 'Asking price · offers welcome'; }
 function visible(){
   const q = S.q.trim().toLowerCase();
   return S.listings.filter(l =>
@@ -432,10 +452,13 @@ function render(){
   $('#count').textContent = `${items.length} item${items.length===1?'':'s'}`;
   $('#mineBtn').textContent = S.mine ? 'All items' : 'My items';
   $('#grid').innerHTML = items.map(l => {
-    const cover = l.photos?.[0] ? `<img loading="lazy" src="${esc(api.photoUrl(l.photos[0]))}" alt="">` : (CAT_ICON[l.category] || '📦');
+    const cover = l.photos?.[0] ? `<img loading="lazy" decoding="async" src="${esc(api.thumbUrl(l.photos[0]))}" data-full="${esc(api.photoUrl(l.photos[0]))}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}" alt="">` : (CAT_ICON[l.category] || '📦');
+    const left = l.status === 'Available' && l.offer_deadline ? timeLeft(l.offer_deadline) : null;
+    const dl = l.status !== 'Available' || !l.offer_deadline ? '' : left == null ? `<span class="badge dl">⌛ Seller choosing</span>`
+      : (new Date(l.offer_deadline) - Date.now() < 3*864e5) ? `<span class="badge dl">⏰ ${left} left</span>` : '';
     const st = l.status !== 'Available' ? `<span class="badge ${l.status.toLowerCase()}">${l.status}</span>` : '';
     const off = l.top_offer >= 0 && l.status === 'Available' ? `<span class="badge offer">Offer ${money(l.top_offer)}</span>` : '';
-    return `<button class="card" data-id="${esc(l.id)}"><div class="thumb">${cover}${st}${off}</div>
+    return `<button class="card" data-id="${esc(l.id)}"><div class="thumb">${cover}${st}${off}${dl}</div>
       <div class="meta"><div class="price">${esc(priceLabel(l))}</div><div class="title">${esc(l.title)}</div>
       <div class="sub">${esc(l.condition)} · ${ago(l.created_at)}${l.comment_count?` · 💬 ${l.comment_count}`:''}</div></div></button>`;
   }).join('');
@@ -459,6 +482,9 @@ function nText(n){
     case 'reply':   return ['↩️', `The seller replied on ${t}`];
     case 'outbid':  return ['⬆️', `New higher offer (${money(n.amount)}) on ${t}`];
     case 'status':  return ['📦', `${t} is now ${esc(n.detail || 'updated')}`];
+    case 'extended': return ['🗓️', `The offer deadline for ${t} was extended to ${esc(n.detail || 'later')}`];
+    case 'reminder': return ['⏰', `About 2 hours left to offer on ${t}${n.amount != null ? ` — top offer is ${money(n.amount)}` : ''}`];
+    case 'closed':   return ['🏁', `Offers closed on ${t}. ${n.amount != null ? `Top offer: ${money(n.amount)} by ${who}. Time to pick a buyer!` : 'No offers yet — you can extend the deadline.'}`];
     default:        return ['🔔', `Update on ${t}`];
   }
 }
@@ -523,7 +549,7 @@ async function openItem(id, push=true){
 }
 async function renderItem(l){
   const mine = l.seller_id === S.user?.id;
-  const pics = l.photos?.length ? l.photos.map(p => `<img src="${esc(api.photoUrl(p))}" alt="">`).join('') : `<div class="thumb" style="width:100%;border-radius:14px;font-size:80px">${CAT_ICON[l.category]||'📦'}</div>`;
+  const pics = l.photos?.length ? l.photos.map((p, i) => `<img ${i ? 'loading="lazy" ' : ''}decoding="async" src="${esc(api.photoUrl(p))}" alt="">`).join('') : `<div class="thumb" style="width:100%;border-radius:14px;font-size:80px">${CAT_ICON[l.category]||'📦'}</div>`;
   let comments = [];
   try { comments = await api.comments(l.id); } catch(e){ toast('Could not load comments'); }
   const offers = comments.filter(c => c.offer != null);
@@ -532,6 +558,10 @@ async function renderItem(l){
     <div class="gallery" id="gal">${pics}</div>
     ${l.photos?.length > 1 ? `<div class="dots" id="dots">${l.photos.map((_,i)=>`<span class="${i?'':'on'}"></span>`).join('')}</div>` : ''}
     <div class="d-price">${esc(priceLabel(l))}</div>
+    <div class="d-sub">${esc(priceSub(l))}</div>
+    ${l.status === 'Available' && l.offer_deadline ? (timeLeft(l.offer_deadline)
+      ? `<div class="deadline">⏰ Best offers by <b>${esc(fmtDeadline(l.offer_deadline))}</b> · ${timeLeft(l.offer_deadline)} left</div>`
+      : `<div class="deadline past">⌛ The offer deadline (${esc(fmtDeadline(l.offer_deadline))}) has passed and the seller is choosing. Late offers are still welcome.</div>`) : ''}
     <div class="d-title">${esc(l.title)}</div>
     <div class="pills"><span class="pill status-${esc(l.status)}">${esc(l.status)}</span><span class="pill">${CAT_ICON[l.category]||''} ${esc(l.category)}</span><span class="pill">${esc(l.condition)}</span></div>
     ${l.description ? `<div class="desc">${esc(l.description)}</div>` : ''}
@@ -547,7 +577,7 @@ async function renderItem(l){
       <div class="comment"><div class="avatar">${esc(initials(c.user_name))}</div><div class="c-body">
         <div class="c-top"><b>${esc(c.user_name)}</b>${c.user_id===l.seller_id?' · seller':''} · ${ago(c.created_at)}
         ${c.user_id===S.user?.id?` · <button class="c-del" data-del="${esc(c.id)}">delete</button>`:''}</div>
-        <div class="c-text">${c.offer!=null?`<span class="offer-tag">Offer ${money(c.offer)}</span>`:''}${esc(c.body)}</div>
+        <div class="c-text">${c.offer!=null?(l.offer_deadline && c.created_at > l.offer_deadline ? `<span class="offer-tag late">Late offer ${money(c.offer)}</span>` : `<span class="offer-tag">Offer ${money(c.offer)}</span>`):''}${esc(c.body)}</div>
         ${c.contact ? `<div class="c-contact">📩 ${esc(c.contact)} <span>· ${mine ? 'only you can see this' : 'only the seller sees this'}</span></div>` : ''}
       </div></div>`).join('') : `<div class="hint">No comments yet. Ask a question or make an offer!</div>`}</div>
     ${l.status === 'Sold' ? `<div class="hint" style="margin-top:12px">This item is sold.</div>` : `
@@ -587,7 +617,7 @@ function renderSlots(){
   const slots = [];
   for (let i = 0; i < 5; i++){
     const p = picked[i];
-    slots.push(p ? `<div class="ph"><img src="${p.url}" alt="">${i===0?'<span class="first">Cover</span>':''}<button type="button" class="rm" data-rm="${i}" aria-label="Remove photo">✕</button></div>`
+    slots.push(p ? `<div class="ph"><img src="${p.url}" ${p.full ? `onerror="this.onerror=null;this.src='${p.full}'"` : ''} alt="">${i===0?'<span class="first">Cover</span>':''}<button type="button" class="rm" data-rm="${i}" aria-label="Remove photo">✕</button></div>`
                  : `<div class="ph" data-add="1" role="button" aria-label="Add photo">${i===picked.length?'＋':''}</div>`);
   }
   $('#photoSlots').innerHTML = slots.join('');
@@ -605,16 +635,16 @@ function openSell(l){
   picked = []; $('#sellForm').reset(); $('#sellErr').textContent = '';
   $('#fCat').innerHTML = `<option value="">Choose a category…</option>` + CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('');
   if (editing) {
-    picked = (editing.photos || []).map(path => ({ path, url: api.photoUrl(path) }));
+    picked = (editing.photos || []).map(path => ({ path, url: api.thumbUrl(path), full: api.photoUrl(path) }));
     $('#fTitle').value = editing.title || '';
     $('#fPrice').value = editing.price == null ? '' : Number(editing.price);
     $('#fCond').value = editing.condition || 'Good';
-    $('#fObo').checked = !!editing.obo;
+    $('#fDeadline').value = toLocalInput(editing.offer_deadline ? new Date(editing.offer_deadline) : defaultDeadline());
     $('#fCat').value = editing.category || '';
     $('#fDesc').value = editing.description || '';
     $('#fContact').value = editing.contact || '';
     $('#itemOverlay').classList.add('hidden');
-  } else if (S.cat !== 'All') $('#fCat').value = S.cat;
+  } else { $('#fDeadline').value = toLocalInput(defaultDeadline()); if (S.cat !== 'All') $('#fCat').value = S.cat; }
   $('#sellHead').textContent = editing ? 'Edit listing' : 'List an item';
   $('#sellSubmit').textContent = editing ? 'Save changes' : 'Post listing';
   renderSlots(); $('#sellOverlay').classList.remove('hidden'); document.body.style.overflow = 'hidden';
@@ -625,20 +655,22 @@ $('#photoSlots').addEventListener('click', e => {
 });
 $('#fileIn').addEventListener('change', async e => {
   for (const f of [...e.target.files].slice(0, 5 - picked.length)) {
-    try { const blob = await shrink(f); picked.push({ blob, url: URL.createObjectURL(blob) }); } catch { toast('Could not read one of the photos'); }
+    try { const blob = await shrink(f), tblob = await shrink(f, 400, 0.7); picked.push({ blob, tblob, url: URL.createObjectURL(tblob) }); } catch { toast('Could not read one of the photos'); }
   }
   e.target.value = ''; renderSlots();
 });
 $('#sellForm').addEventListener('submit', async e => {
   e.preventDefault();
   const title = $('#fTitle').value.trim(), cat = $('#fCat').value, pr = $('#fPrice').value;
-  const err = !title ? 'Add a title.' : !cat ? 'Choose a category.' : (pr !== '' && Number(pr) < 0) ? 'Price can’t be negative.' : '';
+  const dlv = $('#fDeadline').value, dlDate = dlv ? new Date(dlv) : null;
+  const err = !title ? 'Add a title.' : !cat ? 'Choose a category.' : (pr !== '' && Number(pr) < 0) ? 'Price can’t be negative.'
+    : !dlDate || isNaN(dlDate) ? 'Set a best offer deadline.' : (!editing && dlDate <= new Date()) ? 'The deadline needs to be in the future.' : '';
   if (err) return $('#sellErr').textContent = err;
   const btn = $('#sellSubmit'); btn.disabled = true; btn.textContent = picked.some(p => p.blob) ? 'Uploading photos…' : 'Saving…';
   try {
     const photos = [];
-    for (const p of picked) photos.push(p.path || await api.upload(S.user.id, p.blob));
-    const row = { title, price: pr === '' ? null : Number(pr), obo: $('#fObo').checked,
+    for (const p of picked) photos.push(p.path || await api.upload(S.user.id, p.blob, p.tblob));
+    const row = { title, price: pr === '' ? null : Number(pr), obo: true, offer_deadline: dlDate.toISOString(),
       category: cat, condition: $('#fCond').value, description: $('#fDesc').value.trim(), contact: $('#fContact').value.trim(), photos };
     if (editing) {
       const id = editing.id, dropped = (editing.photos || []).filter(x => !photos.includes(x));
