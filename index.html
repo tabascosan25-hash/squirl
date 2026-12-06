@@ -108,6 +108,9 @@ h3{font-size:15px;margin:18px 0 8px}
 .composer .row{display:flex;gap:8px}
 .composer textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:9px 12px;resize:none;min-height:42px;background:var(--card)}
 .offer-in{width:96px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card)}
+.contact-in{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card)}
+.c-contact{margin-top:4px;font-size:12.5px;background:#eef6f0;color:#245b3a;border-radius:8px;padding:4px 8px;display:inline-block;word-break:break-all}
+.c-contact span{color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 
 /* Forms */
@@ -265,6 +268,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const money = n => n == null ? null : (Number(n) === 0 ? 'Free' : '$' + Number(n).toLocaleString(undefined,{maximumFractionDigits:2}));
 const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; if (s < 86400*30) return Math.floor(s/86400)+'d ago'; return new Date(iso).toLocaleDateString(); };
 const initials = n => ((n||'').replace(/[^\p{L}\s]/gu,'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('') || '?').toUpperCase();
+function lastContact(){ try { return localStorage.getItem('squirl_contact') || S.user?.email || ''; } catch { return S.user?.email || ''; } }
+function saveContact(v){ try { localStorage.setItem('squirl_contact', v); } catch {} }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'),2600); }
 
 /* ---------------- Data layer ---------------- */
@@ -286,8 +291,14 @@ if (!DEMO) {
       if (error) throw error;
       return data.map(l => ({ ...l, top_offer: Math.max(-1, ...(l.comments||[]).map(c => c.offer ?? -1)), comment_count: (l.comments||[]).length }));
     },
-    async comments(id){ const { data, error } = await sb.from('comments').select('*').eq('listing_id', id).order('created_at'); if (error) throw error; return data; },
-    async addComment(row){ const { error } = await sb.from('comments').insert(row); if (error) throw error; },
+    async comments(id){
+      const { data, error } = await sb.from('comments').select('*, comment_contacts(contact)').eq('listing_id', id).order('created_at'); if (error) throw error;
+      return data.map(c => { const cc = c.comment_contacts; return { ...c, contact: (Array.isArray(cc) ? cc[0]?.contact : cc?.contact) || null }; });
+    },
+    async addComment(row){
+      const { error } = await sb.rpc('add_comment', { p_listing: row.listing_id, p_user_name: row.user_name, p_body: row.body, p_offer: row.offer, p_contact: row.contact || null });
+      if (error) throw error;
+    },
     async deleteComment(id){ const { error } = await sb.from('comments').delete().eq('id', id); if (error) throw error; },
     async upload(userId, blob){
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
@@ -330,7 +341,7 @@ if (!DEMO) {
     async signIn(){ session = { user: me }; authCb(session); },
     async signOut(){ session = null; authCb(null); },
     async listListings(){ return L.map(l => { const cs = C.filter(c => c.listing_id === l.id); return { ...l, top_offer: Math.max(-1, ...cs.map(c => c.offer ?? -1)), comment_count: cs.length }; }); },
-    async comments(id){ return C.filter(c => c.listing_id === id); },
+    async comments(id){ const l = L.find(x => x.id === id); return C.filter(c => c.listing_id === id).map(c => ({ ...c, contact: (c.user_id === me.id || l?.seller_id === me.id) ? (c.contact || null) : null })); },
     async addComment(row){ C.push({ id:'c'+Math.random(), user_id: me.id, created_at:new Date().toISOString(), ...row }); },
     async deleteComment(id){ C = C.filter(c => c.id !== id); },
     async upload(_u, blob){ return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
@@ -441,6 +452,7 @@ async function renderItem(l){
         <div class="c-top"><b>${esc(c.user_name)}</b>${c.user_id===l.seller_id?' · seller':''} · ${ago(c.created_at)}
         ${c.user_id===S.user?.id?` · <button class="c-del" data-del="${esc(c.id)}">delete</button>`:''}</div>
         <div class="c-text">${c.offer!=null?`<span class="offer-tag">Offer ${money(c.offer)}</span>`:''}${esc(c.body)}</div>
+        ${c.contact ? `<div class="c-contact">📩 ${esc(c.contact)} <span>· ${mine ? 'only you can see this' : 'only the seller sees this'}</span></div>` : ''}
       </div></div>`).join('') : `<div class="hint">No comments yet. Ask a question or make an offer!</div>`}</div>
     ${l.status === 'Sold' ? `<div class="hint" style="margin-top:12px">This item is sold.</div>` : `
     <form class="composer" id="cForm">
@@ -449,7 +461,8 @@ async function renderItem(l){
         ${mine?'':`<input class="offer-in" id="cOffer" type="number" min="0" step="1" inputmode="decimal" placeholder="$ offer">`}
         <button class="btn" type="submit" id="cSend">Send</button>
       </div>
-      <div class="hint">${mine?'Everyone on Squirl can see comments.':'Comments are public to DePauw. Add a $ amount to make an offer — the highest one shows on the listing.'}</div>
+      ${mine?'':`<input class="contact-in" id="cContact" type="text" maxlength="100" placeholder="Best way to reach you (IG, phone, email) — only the seller sees this" value="${esc(lastContact())}">`}
+      <div class="hint">${mine?'Everyone on Squirl can see comments.':'Comments are public to DePauw. Add a $ amount to make an offer — the highest one shows on the listing. Your contact info is only shown to the seller.'}</div>
     </form>`}`;
   const gal = $('#gal');
   if (gal && $('#dots')) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); [...$('#dots').children].forEach((d,k)=>d.classList.toggle('on',k===i)); }, { passive:true });
@@ -463,8 +476,10 @@ async function renderItem(l){
     const offer = offRaw === '' || offRaw == null ? null : Number(offRaw);
     if (!body && offer == null) return;
     if (offer != null && (isNaN(offer) || offer < 0)) return toast('Offer must be a positive number');
+    const contact = $('#cContact')?.value.trim() ?? '';
+    if (!mine && !contact) { $('#cContact').focus(); return toast('Add the best way for the seller to reach you'); }
     $('#cSend').disabled = true;
-    try { await api.addComment({ listing_id:l.id, user_name:userName(S.user), body: body || `Offering ${money(offer)}`, offer }); await afterComment(l); }
+    try { await api.addComment({ listing_id:l.id, user_name:userName(S.user), body: body || `Offering ${money(offer)}`, offer, contact: mine ? null : contact }); if (!mine) saveContact(contact); await afterComment(l); }
     catch(err){ toast('Could not send: ' + err.message); $('#cSend').disabled = false; }
   });
 }
