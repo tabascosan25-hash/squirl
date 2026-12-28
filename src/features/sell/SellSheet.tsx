@@ -102,7 +102,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
     <Sheet title={listing ? 'Edit listing' : 'List an item'} headId="sellHead" onClose={requestClose}>
       <form noValidate onSubmit={submit}>
         <div className="field">
-          <label>Photos <span className="help">— up to 5. The first one is the cover.</span></label>
+          <label>Photos <span className="help">Up to 5. First is the cover.</span></label>
           <div className="photos">
             {[0, 1, 2, 3, 4].map(i => {
               const p = picked[i];
@@ -118,7 +118,6 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
             })}
           </div>
           <input type="file" ref={fileInput} accept="image/*" multiple className="hidden" onChange={addFiles} />
-          <div className="help" style={{ marginTop: 6 }}>Please keep faces, names and room numbers out of photos.</div>
         </div>
         <div className="field"><label htmlFor="fTitle">Title</label><input type="text" id="fTitle" maxLength={80} placeholder="e.g. Mini fridge (3.2 cu ft)" {...bind('title')} /></div>
         <div className="two">
@@ -126,17 +125,16 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
           <div className="field"><label htmlFor="fCond">Condition</label>
             <select id="fCond" {...bind('condition')}>{['New', 'Like new', 'Good', 'Fair'].map(c => <option key={c}>{c}</option>)}</select></div>
         </div>
-        <div className="help" style={{ margin: '-8px 0 16px' }}>Buyers can offer above or below your asking price. 0 = free.</div>
-        <div className="field"><label htmlFor="fDeadline">Best offer deadline <span className="help">— offers after this are marked late. You can extend it anytime.</span></label>
+        <div className="field"><label htmlFor="fDeadline">Best offer deadline <span className="help">Later offers are marked late.</span></label>
           <input type="datetime-local" id="fDeadline" {...bind('deadline')} /></div>
         <div className="field"><label htmlFor="fCat">Category</label>
           <select id="fCat" {...bind('category')}>
             <option value="">Choose a category</option>
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
-          <div className="help" style={{ marginTop: 6 }}>Plugs in (fridge, microwave, lamp, fan) → Electronics &amp; Appliances · Dishes, pots, utensils → Kitchen &amp; Dining · Baskets, drawers, organizers → Furniture &amp; Storage</div></div>
-        <div className="field"><label htmlFor="fDesc">Description <span className="help">— size, brand, pickup spot &amp; timing</span></label><textarea id="fDesc" maxLength={1500} {...bind('description')} /></div>
-        <div className="field"><label htmlFor="fContact">Contact <span className="help">— optional, e.g. IG handle. Buyers can also just comment.</span></label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
+</div>
+        <div className="field"><label htmlFor="fDesc">Description</label><textarea id="fDesc" maxLength={1500} {...bind('description')} /></div>
+        <div className="field"><label htmlFor="fContact">Contact <span className="help">Optional</span></label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
         {error && <div className="err">{error}</div>}
         <button className="btn form full" type="submit" disabled={!!busy}>{busy || (listing ? 'Save changes' : 'Post listing')}</button>
       </form>

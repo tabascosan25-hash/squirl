@@ -24,13 +24,13 @@ function describe(n: Notice): [string, ReactNode] {
 function PushRow({ on, busy, toggle }: { on: boolean; busy: boolean; toggle: (on: boolean) => void }) {
   if (DEMO) return null;
   if (pushSupported && Notification.permission === 'denied')
-    return <div className="push-row">Notifications are blocked for Squirl in your {isIOS ? 'iPhone Settings, then Notifications, then Squirl' : 'browser site settings'}. Turn them back on there to get alerts.</div>;
+    return <div className="push-row">Notifications are blocked in your {isIOS ? 'iPhone Settings' : 'browser settings'}.</div>;
   if (pushSupported && on)
-    return <div className="push-row">Push alerts are on for this device. <button className="lnk" disabled={busy} onClick={() => toggle(false)}>Turn off</button></div>;
+    return <div className="push-row">Push alerts on. <button className="lnk" disabled={busy} onClick={() => toggle(false)}>Turn off</button></div>;
   if (pushSupported)
-    return <div className="push-row">Get an alert on this device when there's news about your items.<br /><button className="btn" disabled={busy} onClick={() => toggle(true)}>Turn on push alerts</button></div>;
+    return <div className="push-row"><button className="btn" disabled={busy} onClick={() => toggle(true)}>Turn on push alerts</button></div>;
   if (isIOS && !isStandalone)
-    return <div className="push-row">Want alerts on your iPhone? In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>, open Squirl from your home screen, sign in, and tap the bell here to turn alerts on.</div>;
+    return <div className="push-row">For push alerts: <b>Share</b>, <b>Add to Home Screen</b>, then open Squirl from there.</div>;
   return null;
 }
 
@@ -70,7 +70,7 @@ export default function NotificationBell({ notifications, open, onToggle, onSele
         <div className="notifs" role="dialog" aria-label="Notifications" onClick={e => e.stopPropagation()}>
           <h4>Notifications</h4>
           <PushRow on={pushOn} busy={pushBusy} toggle={togglePush} />
-          {items.length === 0 && <div className="n-empty">Nothing yet. You'll get updates here when someone comments or offers on your items, the seller replies, a higher offer comes in, or an item you commented on is reserved or sold.</div>}
+          {items.length === 0 && <div className="n-empty">No notifications.</div>}
           {items.map(n => {
             const [icon, text] = describe(n);
             return (

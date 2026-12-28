@@ -63,7 +63,6 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
         <label className="label" htmlFor="reply">Reply to buyers</label>
         <textarea id="reply" className="input" maxLength={500} rows={2} value={text} onChange={e => setText(e.target.value)} />
         <button className="btn outline form" type="submit" disabled={sending}>Send reply</button>
-        <p className="help">Everyone on Squirl can see comments.</p>
       </form>
     );
   }
@@ -88,7 +87,7 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
         <label className="label" htmlFor="note" style={{ margin: 0 }}>Note to the seller (optional)</label>
         <input id="note" className="input" type="text" maxLength={200} value={note} onChange={e => setNote(e.target.value)} />
         <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
-        <p className="help">The highest offer shows on the listing. Offers are public to DePauw.</p>
+        <p className="help">Offers are public.</p>
       </form>
       <button className="btn outline form" onClick={onChat}>Message {listing.seller_name}</button>
     </div>

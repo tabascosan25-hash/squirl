@@ -8,7 +8,7 @@ export default function ChatList({ threads, onOpen, selected }: Props) {
     <div>
       <div className="page-head"><h1>Chats</h1><span>{threads.length} conversation{threads.length === 1 ? '' : 's'}</span></div>
       {threads.length === 0
-        ? <p className="empty">No chats yet. Open an item and choose Message to start one.</p>
+        ? <p className="empty">No chats yet.</p>
         : <div className="rows">{threads.map(t => {
             const key = t.listing_id + '|' + t.other_id;
             return (

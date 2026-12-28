@@ -27,7 +27,6 @@ export default function Shop({ sellerId, listings, selectedId, isMe, onOpen, onB
         <Avatar name={name} solid />
         <div style={{ flex: 1, minWidth: 160 }}>
           <h1>{isMe ? `${name} (you)` : name}</h1>
-          <p className="help">Student seller at DePauw</p>
         </div>
         <div className="stats" style={{ minWidth: 220 }}>
           <div><b>{sold.length}</b><span>Sold</span></div>

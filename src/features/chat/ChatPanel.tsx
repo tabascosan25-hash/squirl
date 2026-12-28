@@ -64,7 +64,7 @@ export default function ChatPanel({ listingId, listingTitle, user, peer, onClose
         {onClose && <button className="link" onClick={onClose}>Close</button>}
       </div>
       <div className="chat-log" ref={box} role="log" aria-live="polite">
-        {messages?.length === 0 && <p className="help">No messages yet. Say hello.</p>}
+        {messages?.length === 0 && <p className="help">No messages yet.</p>}
         {messages?.map(m => (
           <div key={m.id} className={m.sender_id === user.id ? 'msg me' : 'msg'}>
             <p>{m.body}</p><span>{ago(m.created_at)}</span>
@@ -77,7 +77,6 @@ export default function ChatPanel({ listingId, listingTitle, user, peer, onClose
         <input id={'chat-' + listingId} className="input" type="text" maxLength={1000} placeholder="Write a message" value={text} onChange={e => setText(e.target.value)} />
         <button className="btn outline" type="submit" disabled={sending}>Send</button>
       </form>
-      <p className="help">Only you and {peer.name} can see this chat.</p>
     </section>
   );
 }
