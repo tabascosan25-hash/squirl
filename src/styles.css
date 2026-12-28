@@ -385,3 +385,11 @@ button.row:hover,.dock-row:hover{padding-left:6px}
 .field input:focus,.field select:focus,.field textarea:focus,.input:focus{border-bottom-width:2px;margin-bottom:-1px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nav button[aria-current="page"]{border-bottom-color:transparent}
+
+/* Phone */
+@media(max-width:1023px){
+  .filters .plain button,.plain button,.logo,.brand{min-height:44px}
+  .shell{padding-bottom:88px}
+  .dock-box{height:min(560px,calc(100dvh - 24px))}
+  .toast{bottom:auto;top:72px;z-index:60}
+}
