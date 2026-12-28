@@ -302,3 +302,4 @@ button.row:hover{background:var(--sq-butter)}
 .dual input[type=range]:focus-visible{outline:none}
 .dual input[type=range]:focus-visible::-webkit-slider-thumb{outline:1px solid var(--sq-ink);outline-offset:2px}
 .range-label{font-size:14px;color:var(--sq-ink-2)}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;margin:var(--sq-s5) 0 var(--sq-s4);font-size:18px}

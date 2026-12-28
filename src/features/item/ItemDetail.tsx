@@ -13,6 +13,8 @@ interface Props {
   listings: Listing[];
   viewedIds: string[];
   onChat: (peerId: string, peerName: string) => void;
+  inCart: boolean;
+  onCart: (id: string) => void;
   user: User;
   onBack: () => void;
   onEdit: () => void;
@@ -43,7 +45,7 @@ function Minis({ label, items, onOpen }: { label: string; items: Listing[]; onOp
 }
 
 /** Render with key={listing.id} so one item's comments never appear under another. */
-export default function ItemDetail({ listing: l, listings, viewedIds, onChat, user, onBack, onEdit, onDeleted, onOpen, onShop, refresh, toast }: Props) {
+export default function ItemDetail({ listing: l, listings, viewedIds, onChat, inCart, onCart, user, onBack, onEdit, onDeleted, onOpen, onShop, refresh, toast }: Props) {
   const [comments, setComments] = useState<Comment[] | null>(null);
   const alive = useRef(true);
   const mine = l.seller_id === user.id;
@@ -150,6 +152,9 @@ export default function ItemDetail({ listing: l, listings, viewedIds, onChat, us
         </div>
       )}
 
+      {!mine && l.status === 'Available' && (
+        <button className="btn outline form" disabled={inCart} onClick={() => onCart(String(l.id))}>{inCart ? 'In cart' : 'Add to cart'}</button>
+      )}
       {l.status === 'Sold'
         ? <p className="notice past">Sold.</p>
         : <Composer listing={l} user={user} onSent={afterComment} toast={toast} onChat={() => onChat(l.seller_id, l.seller_name)} />}

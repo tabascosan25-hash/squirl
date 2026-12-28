@@ -14,10 +14,12 @@ interface Props {
   onToggleMenu: () => void;
   onSignOut: () => void;
   onPost: () => void;
+  cartCount: number;
+  onCart: () => void;
   bell: ReactNode;
 }
 
-export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, bell }: Props) {
+export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, cartCount, onCart, bell }: Props) {
   const picture = user.user_metadata?.avatar_url;
   return (
     <header className="top">
@@ -30,6 +32,9 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
       </div>
       <div className="top-r">
         {bell}
+        <button className="iconbtn" aria-label={cartCount ? `Cart, ${cartCount} items` : 'Cart'} onClick={onCart}>
+          <Icon name="cart" />{cartCount > 0 && <span className="badgecount">{cartCount}</span>}
+        </button>
         <button className="btn" onClick={onPost}><Icon name="plus" /> Post an item</button>
         <button className="avatar" aria-label="Account" onClick={e => { e.stopPropagation(); onToggleMenu(); }}>
           {picture ? <img src={picture} alt="" referrerPolicy="no-referrer" /> : initials(userName(user))}

@@ -10,10 +10,12 @@ import { useListings } from './features/listings/useListings';
 import NotificationBell from './features/notifications/NotificationBell';
 import { disablePush } from './features/notifications/push';
 import { useNotifications } from './features/notifications/useNotifications';
+import Cart from './features/cart/Cart';
 import SellSheet from './features/sell/SellSheet';
 import NotifySettings from './features/settings/NotifySettings';
 import Shop from './features/shop/Shop';
 import Header from './Header';
+import { useCart } from './lib/cart';
 import { useItemRoute } from './lib/useItemRoute';
 import { readViewed, rememberViewed } from './lib/viewed';
 
@@ -27,6 +29,8 @@ export default function Market({ user }: { user: User }) {
   const [panel, setPanel] = useState<'menu' | 'notifications' | null>(null);
   const [selling, setSelling] = useState<{ listing: Listing | null } | null>(null);
   const closeSell = useRef<(() => void) | null>(null);
+  const cart = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
   const chat = useChat();
   const { load: loadChats } = chat;
   const [dockOpen, setDockOpen] = useState(false);
@@ -35,7 +39,7 @@ export default function Market({ user }: { user: User }) {
   const [viewedIds, setViewedIds] = useState(readViewed);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
-  const overlayOpen = !!selling || settings;
+  const overlayOpen = !!selling || settings || cartOpen;
   const openId = openListing ? String(openListing.id) : null;
   const shown = applyFilters(listings, filters, user.id);
   const patch = useCallback((p: Partial<Filters>) => setFilters(f => ({ ...f, ...p })), []);
@@ -118,6 +122,8 @@ export default function Market({ user }: { user: User }) {
         onToggleMenu={() => setPanel(p => (p === 'menu' ? null : 'menu'))}
         onSignOut={signOut}
         onPost={post}
+        cartCount={cart.ids.length}
+        onCart={() => { setPanel(null); setCartOpen(true); }}
         bell={
           <NotificationBell
             notifications={notifications}
@@ -152,6 +158,8 @@ export default function Market({ user }: { user: User }) {
             {openListing ? (
               <ItemDetail
                 key={openListing.id}
+                inCart={cart.ids.includes(String(openListing.id))}
+                onCart={id => { cart.add(id); toast('Added to cart'); }}
                 onChat={(id, name) => startChat(openListing, id, name)}
                 listing={openListing}
                 listings={listings}
@@ -171,6 +179,10 @@ export default function Market({ user }: { user: User }) {
       </div>
       {selling && (
         <SellSheet listing={selling.listing} category={filters.cat} user={user} onClose={dismissSell} onSaved={saved} toast={toast} closeRef={closeSell} />
+      )}
+      {cartOpen && (
+        <Cart ids={cart.ids} listings={listings} user={user} onRemove={cart.remove} toast={toast} onClose={() => setCartOpen(false)}
+          onSent={sent => { sent.forEach(cart.remove); void loadChats(); if (cart.ids.every(id => sent.includes(id))) { setCartOpen(false); setDockOpen(true); } }} />
       )}
       {settings && <NotifySettings onClose={() => setSettings(false)} toast={toast} />}
       <ChatDock user={user} threads={chat.threads} unread={chat.unread} open={dockOpen} convo={convo}

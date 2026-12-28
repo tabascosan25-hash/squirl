@@ -11,6 +11,7 @@ const PATHS: Record<string, string> = {
   box: 'M2.5 5L8 2l5.5 3v6L8 14l-5.5-3zM2.5 5L8 8l5.5-3M8 8v6',
   calendar: 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3',
   flag: 'M3.5 14V2.5h8l-1.5 3 1.5 3h-8',
+  cart: 'M1.5 2.5h2l1.5 8h7.5l1.5-6.5H4M6 13.5h1M11 13.5h1',
   off: 'M2 2l12 12M3.5 11.5h9l-1.2-1.8V6.5',
 };
 
