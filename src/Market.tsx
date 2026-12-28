@@ -118,7 +118,7 @@ export default function Market({ user }: { user: User }) {
         tab={tab}
         chatUnread={chat.unread}
         menuOpen={panel === 'menu'}
-        onHome={() => { setView('browse'); setPeer(null); patch({ cat: 'All', cond: 'Any', q: '', mine: false }); route.close(); window.scrollTo(0, 0); }}
+        onHome={() => { setView('browse'); setPeer(null); patch({ cat: 'All', cond: 'Any', q: '', mine: false, minP: 0, maxP: null }); route.close(); window.scrollTo(0, 0); }}
         onTab={goTab}
         onSettings={() => { setPanel(null); setSettings(true); }}
         onToggleMenu={() => setPanel(p => (p === 'menu' ? null : 'menu'))}
@@ -150,9 +150,8 @@ export default function Market({ user }: { user: User }) {
               </details>
               <div className="page-head">
                 <h1>{filters.mine ? 'Your listings' : 'Recent listings'}</h1>
-                <span>{shown.length} item{shown.length === 1 ? '' : 's'}</span>
               </div>
-              <Grid items={shown} loaded={loaded} filters={filters} selectedId={openId} onOpen={route.open} />
+              <Grid key={JSON.stringify(filters)} items={shown} loaded={loaded} filters={filters} selectedId={openId} onOpen={route.open} onFilters={patch} />
             </>
           )}
         </main>
