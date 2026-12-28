@@ -247,3 +247,20 @@ button.row:hover{background:var(--sq-butter)}
 .push-row{margin:var(--sq-s3);padding:var(--sq-s3);border:1px solid var(--sq-line);font-size:14px;line-height:1.4}
 .push-row button{margin-top:var(--sq-s2)}
 .push-row .lnk{border:0;background:none;color:var(--sq-ink);text-decoration:underline;padding:0;min-height:44px;font-size:14px;margin:0}
+
+/* Chat */
+.nav .count{font-size:12px;font-weight:600}
+.chat{gap:var(--sq-s3)}
+.chat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sq-s3)}
+.chat-head .m{font-size:14px;color:var(--sq-mute);font-weight:400}
+.chat-log{height:260px;overflow:auto;display:flex;flex-direction:column;gap:var(--sq-s2);padding:var(--sq-s3);background:var(--sq-paper)}
+.msg{align-self:flex-start;max-width:85%;padding:var(--sq-s2) var(--sq-s3);background:var(--sq-tile)}
+.msg.me{align-self:flex-end;background:var(--sq-butter)}
+.msg p{font-size:16px;word-wrap:break-word}
+.msg span{font-size:12px;color:var(--sq-mute)}
+.chat-form{display:flex;gap:var(--sq-s2)}
+.chat-form .input{flex:1;min-width:0}
+.chat .chip{font-size:14px}
+.thread-row{align-items:center}
+.row[aria-current="true"]{background:var(--sq-butter)}
+.clamp{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

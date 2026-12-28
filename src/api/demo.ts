@@ -25,6 +25,11 @@ export function createDemoApi(): Api {
     { id:'n1', user_id:'demo-me', listing_id:'2', kind:'comment', actor_name:'Ava R', amount:null, listing_title:'Monitor 24" 1080p', detail:null, read_at:null, created_at:h(3) },
     { id:'n2', user_id:'demo-me', listing_id:'1', kind:'outbid', actor_name:'Sam P', amount:35, listing_title:'Mini fridge 3.2 cu ft', detail:null, read_at:null, created_at:h(1) },
   ];
+  let M: any[] = [
+    { id:'m1', listing_id:'2', sender_id:'u4', recipient_id:'demo-me', sender_name:'Ava R', body:'Hi! Is the monitor still available? I can pick up tomorrow.', created_at:h(3), read_at:null },
+    { id:'m2', listing_id:'1', sender_id:'u2', recipient_id:'demo-me', sender_name:'Maya Chen', body:'Thanks for the offer. Does 5pm work?', created_at:h(1), read_at:null },
+  ];
+  let prefs = { push: false, email: false, email_address: '', sms: false, phone: '' };
   let session: Session | null = null;
   let authCb: (s: Session | null) => void = () => {};
 
@@ -63,5 +68,28 @@ export function createDemoApi(): Api {
     async updateListing(id, row) { Object.assign(L.find(l => l.id === id), row); },
     async removePhotos() {},
     async deleteListing(l) { L = L.filter(x => x.id !== l.id); },
+    async chatMessages(listingId, otherId) {
+      return M.filter(m => m.listing_id === listingId && (m.sender_id === otherId || m.recipient_id === otherId)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    },
+    async sendChat(row) { M.push({ id: 'm' + Math.random(), sender_id: me.id, created_at: new Date().toISOString(), read_at: null, ...row }); },
+    async chatThreads() {
+      const by = new Map<string, any>();
+      for (const m of [...M].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+        const mineMsg = m.sender_id === me.id;
+        const other = mineMsg ? m.recipient_id : m.sender_id;
+        const key = m.listing_id + '|' + other;
+        const l = L.find(x => x.id === m.listing_id);
+        const prev = by.get(key);
+        const name = mineMsg ? (prev?.other_name ?? (other === l?.seller_id ? l.seller_name : 'Buyer')) : m.sender_name;
+        by.set(key, { listing_id: m.listing_id, listing_title: l?.title ?? 'Item', other_id: other, other_name: name, last_body: m.body, last_at: m.created_at,
+          unread: (prev?.unread ?? 0) + (!mineMsg && !m.read_at ? 1 : 0) });
+      }
+      return [...by.values()].sort((a, b) => b.last_at.localeCompare(a.last_at));
+    },
+    async markChatRead(listingId, otherId) {
+      M.forEach(m => { if (m.listing_id === listingId && m.sender_id === otherId && m.recipient_id === me.id) m.read_at = m.read_at || new Date().toISOString(); });
+    },
+    async notifyPrefs() { return { ...prefs }; },
+    async saveNotifyPrefs(p) { prefs = { ...p }; },
   };
 }

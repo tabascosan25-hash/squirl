@@ -82,5 +82,43 @@ export function createSupabaseApi(): Api {
       if (error) throw error;
       try { await removePhotos(l.photos ?? []); } catch (e) { console.error(e); }
     },
+    async chatMessages(listingId, otherId) {
+      const { data, error } = await sb.from('chat_messages').select('*').eq('listing_id', listingId)
+        .or(`sender_id.eq.${otherId},recipient_id.eq.${otherId}`).order('created_at');
+      if (error) throw error;
+      return data;
+    },
+    async sendChat(row) { const { error } = await sb.from('chat_messages').insert(row); if (error) throw error; },
+    async chatThreads() {
+      const { data: auth } = await sb.auth.getUser();
+      const me = auth.user?.id;
+      const { data, error } = await sb.from('chat_messages').select('*, listings(title)').order('created_at', { ascending: false }).limit(300);
+      if (error) throw error;
+      const by = new Map<string, any>();
+      for (const m of data as any[]) { // newest first, so the first row per thread is the latest
+        const mineMsg = m.sender_id === me;
+        const other = mineMsg ? m.recipient_id : m.sender_id;
+        const key = m.listing_id + '|' + other;
+        const t = by.get(key) ?? { listing_id: m.listing_id, listing_title: m.listings?.title ?? 'Item', other_id: other, other_name: '', last_body: m.body, last_at: m.created_at, unread: 0 };
+        if (!mineMsg) { t.other_name = t.other_name || m.sender_name; if (!m.read_at) t.unread++; }
+        by.set(key, t);
+      }
+      return [...by.values()].map(t => ({ ...t, other_name: t.other_name || 'Someone' }));
+    },
+    async markChatRead(listingId, otherId) {
+      const { error } = await sb.from('chat_messages').update({ read_at: new Date().toISOString() })
+        .eq('listing_id', listingId).eq('sender_id', otherId).is('read_at', null);
+      if (error) throw error;
+    },
+    async notifyPrefs() {
+      const { data, error } = await sb.from('notify_prefs').select('*').maybeSingle();
+      if (error) throw error;
+      return { push: !!data?.push, email: !!data?.email, email_address: data?.email_address ?? '', sms: !!data?.sms, phone: data?.phone ?? '' };
+    },
+    async saveNotifyPrefs(p) {
+      const { data: auth } = await sb.auth.getUser();
+      const { error } = await sb.from('notify_prefs').upsert({ user_id: auth.user!.id, ...p }, { onConflict: 'user_id' });
+      if (error) throw error;
+    },
   };
 }

@@ -6,25 +6,28 @@ import { userName } from './lib/user';
 
 interface Props {
   user: User;
-  mine: boolean;
+  tab: 'browse' | 'selling' | 'chats';
+  chatUnread: number;
   menuOpen: boolean;
   onHome: () => void;
-  onToggleMine: (mine: boolean) => void;
+  onTab: (tab: 'browse' | 'selling' | 'chats') => void;
+  onSettings: () => void;
   onToggleMenu: () => void;
   onSignOut: () => void;
   onPost: () => void;
   bell: ReactNode;
 }
 
-export default function Header({ user, mine, menuOpen, onHome, onToggleMine, onToggleMenu, onSignOut, onPost, bell }: Props) {
+export default function Header({ user, tab, chatUnread, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, bell }: Props) {
   const picture = user.user_metadata?.avatar_url;
   return (
     <header className="top">
       <div className="top-l">
         <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>squirl</a>
         <nav className="nav" aria-label="Main">
-          <button aria-current={mine ? undefined : 'page'} onClick={() => onToggleMine(false)}>Browse</button>
-          <button aria-current={mine ? 'page' : undefined} onClick={() => onToggleMine(true)}>Selling</button>
+          <button aria-current={tab === 'browse' ? 'page' : undefined} onClick={() => onTab('browse')}>Browse</button>
+          <button aria-current={tab === 'selling' ? 'page' : undefined} onClick={() => onTab('selling')}>Selling</button>
+          <button aria-current={tab === 'chats' ? 'page' : undefined} onClick={() => onTab('chats')}>Chats{chatUnread > 0 && <span className="count"> {chatUnread}</span>}</button>
         </nav>
       </div>
       <div className="top-r">
@@ -37,6 +40,7 @@ export default function Header({ user, mine, menuOpen, onHome, onToggleMine, onT
       {menuOpen && (
         <div className="menu">
           <div>{user.email}</div>
+          <button onClick={onSettings}>Notification settings</button>
           <button onClick={onSignOut}>Sign out</button>
         </div>
       )}

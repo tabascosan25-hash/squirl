@@ -63,6 +63,44 @@ export interface Notification {
   created_at: string;
 }
 
+export interface ChatMessage {
+  id: string;
+  listing_id: string;
+  sender_id: string;
+  recipient_id: string;
+  sender_name: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface NewChatMessage {
+  listing_id: string;
+  recipient_id: string;
+  sender_name: string;
+  body: string;
+}
+
+/** One private conversation about one listing with one other person. */
+export interface ChatThread {
+  listing_id: string;
+  listing_title: string;
+  other_id: string;
+  other_name: string;
+  last_body: string;
+  last_at: string;
+  unread: number;
+}
+
+export interface NotifyPrefs {
+  /** Chat messages always show in the app. */
+  push: boolean;
+  email: boolean;
+  email_address: string;
+  sms: boolean;
+  phone: string;
+}
+
 export interface Api {
   photoUrl(path: string): string;
   thumbUrl(path: string): string;
@@ -85,4 +123,10 @@ export interface Api {
   updateListing(id: string, row: ListingInput): Promise<void>;
   removePhotos(paths: string[]): Promise<void>;
   deleteListing(listing: Listing): Promise<void>;
+  chatMessages(listingId: string, otherId: string): Promise<ChatMessage[]>;
+  sendChat(row: NewChatMessage): Promise<void>;
+  chatThreads(): Promise<ChatThread[]>;
+  markChatRead(listingId: string, otherId: string): Promise<void>;
+  notifyPrefs(): Promise<NotifyPrefs>;
+  saveNotifyPrefs(prefs: NotifyPrefs): Promise<void>;
 }

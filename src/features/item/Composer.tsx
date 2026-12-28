@@ -9,12 +9,11 @@ interface Props {
   user: User;
   onSent: () => Promise<void>;
   toast: (msg: string) => void;
+  onChat: () => void;
 }
 
-const QUICK = ['Is this still available?', 'Can I pick up Saturday?', 'Would you take less?'];
-
 /** Buyers get an offer box and a message box; the seller gets a reply box. Everything goes through api.addComment. */
-export default function Composer({ listing, user, onSent, toast }: Props) {
+export default function Composer({ listing, user, onSent, toast, onChat }: Props) {
   const mine = listing.seller_id === user.id;
   const asking = listing.price == null ? null : Number(listing.price);
   const [text, setText] = useState('');
@@ -22,7 +21,6 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
   const [note, setNote] = useState('');
   const [contact, setContact] = useState(lastContact);
   const [sending, setSending] = useState(false);
-  const [msgOpen, setMsgOpen] = useState(false);
   const contactRef = useRef<HTMLInputElement>(null);
 
   async function send(body: string, offer: number | null) {
@@ -92,16 +90,7 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
         <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
         <p className="help">The highest offer shows on the listing. Offers are public to DePauw.</p>
       </form>
-      <button className="btn outline form" aria-expanded={msgOpen} onClick={() => setMsgOpen(o => !o)}>Message {listing.seller_name}</button>
-      {msgOpen && (
-        <form className="box soft" onSubmit={submitMessage} noValidate>
-          <div className="chips">{QUICK.map(t => <button key={t} type="button" className="chip" style={{ fontSize: 13 }} onClick={() => setText(t)}>{t}</button>)}</div>
-          <label className="label" htmlFor="msg" style={{ margin: 0 }}>Message</label>
-          <textarea id="msg" className="input" rows={3} maxLength={500} placeholder="Write a message" value={text} onChange={e => setText(e.target.value)} />
-          <button className="btn outline form" type="submit" disabled={sending}>Send message</button>
-          <p className="help">Messages are comments on this item, so everyone at DePauw can read them.</p>
-        </form>
-      )}
+      <button className="btn outline form" onClick={onChat}>Message {listing.seller_name}</button>
     </div>
   );
 }

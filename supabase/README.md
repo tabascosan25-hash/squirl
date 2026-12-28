@@ -9,3 +9,16 @@ The backend is not in this repo yet. The client depends on the following, which 
 - Whatever creates notifications, sends reminders and delivers push messages
 
 Never commit secret keys.
+
+## Chat and notification choices
+
+`supabase/chat.sql` creates `chat_messages` and `notify_prefs` with row level security. Review it and run it yourself.
+
+Delivery is not built. Something on the server has to react to each new `chat_messages` row, read the recipient's `notify_prefs`, and:
+
+- always create an in-app notification (the app only shows the chat list itself today),
+- send a web push if `push` is on (reuses `push_subscriptions`),
+- send an email to `email_address` if `email` is on (needs an email provider and a verified sender),
+- send a text to `phone` if `sms` is on (needs an SMS provider; phone numbers should be verified before use).
+
+Keep provider keys in server secrets, never in this repo.
