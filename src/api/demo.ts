@@ -3,15 +3,16 @@ import type { Api, Session, User } from './types';
 // In-memory data for local development. Resets on reload.
 export function createDemoApi(): Api {
   const me: User = { id:'demo-me', email:'you@depauw.edu', user_metadata:{ full_name:'You (demo)' } };
-  const svg = (emoji: string, bg: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><text x="200" y="245" font-size="150" text-anchor="middle">${emoji}</text></svg>`);
+  let svgCount = 0;
+  const svg = (_label: string, _bg: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><!--${++svgCount}--><rect width="400" height="400" fill="#fdf7dd"/><rect x="130" y="110" width="140" height="180" fill="none" stroke="#432f2e" stroke-width="2"/><path d="M130 200h140" fill="none" stroke="#432f2e" stroke-width="2"/></svg>`);
   const h = (n: number) => new Date(Date.now() - n*3600e3).toISOString();
   const hf = (n: number) => new Date(Date.now() + n*3600e3).toISOString();
   let L: any[] = [
-    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2), offer_deadline:hf(30) },
-    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5), offer_deadline:hf(-3) },
-    { id:'3', seller_id:'u3', seller_name:'Jordan Lee', title:'Twin XL comforter', price:10, obo:false, category:'Bedding & Linens', condition:'Good', description:'Machine washable, gray.', contact:'', photos:[svg('🛏️','#f3e6d8')], status:'Reserved', created_at:h(26) },
-    { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('📚','#f7f0d9')], status:'Available', created_at:h(50), offer_deadline:hf(300) },
-    { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('🎸','#f7e0d9')], status:'Sold', created_at:h(90) },
+    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('x','#dfeef7'),svg('x','#eef7df')], status:'Available', created_at:h(2), offer_deadline:hf(30) },
+    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('x','#ece6f7')], status:'Available', created_at:h(5), offer_deadline:hf(-3) },
+    { id:'3', seller_id:'u3', seller_name:'Jordan Lee', title:'Twin XL comforter', price:10, obo:false, category:'Bedding & Linens', condition:'Good', description:'Machine washable, gray.', contact:'', photos:[svg('x','#f3e6d8')], status:'Reserved', created_at:h(26) },
+    { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('x','#f7f0d9')], status:'Available', created_at:h(50), offer_deadline:hf(300) },
+    { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('x','#f7e0d9')], status:'Sold', created_at:h(90) },
     { id:'6', seller_id:'u2', seller_name:'Maya Chen', title:'Desk lamp', price:8, obo:false, category:'Room Decor', condition:'Like new', description:'', contact:'', photos:[], status:'Available', created_at:h(120), offer_deadline:hf(200) },
   ];
   let C: any[] = [

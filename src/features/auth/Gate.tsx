@@ -1,5 +1,11 @@
 import { api } from '../../api';
 
+const STEPS = [
+  { n: '01', t: 'Post it', d: 'Photograph what you are leaving behind, add a price and a pickup spot.' },
+  { n: '02', t: 'Browse and offer', d: 'Scroll recent listings. Pay the asking price or send an offer before the deadline.' },
+  { n: '03', t: 'Meet on campus', d: 'Agree a time, hand it over, and mark it sold. Squirl does not handle payments.' },
+];
+
 export default function Gate({ error, onError }: { error: string; onError: (msg: string) => void }) {
   async function signIn() {
     onError('');
@@ -7,17 +13,26 @@ export default function Gate({ error, onError }: { error: string; onError: (msg:
   }
   return (
     <section className="gate">
-      <div className="gate-box">
-        <div className="big">🐿️</div>
-        <h1>Squirl</h1>
-        <p className="acro" aria-label="Sell Quick In Real Life"><b>S</b>ell <b>Qu</b>ick <b>I</b>n <b>R</b>eal <b>L</b>ife</p>
-        <p>DePauw's campus thrift store. Buy, sell, and give away dorm stuff — without leaving campus.</p>
-        <button className="gbtn" onClick={signIn}>
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-          Sign in with your DePauw Google account
-        </button>
-        <div className="err">{error}</div>
-        <p className="fine">Only @depauw.edu accounts can see listings. Squirl doesn't handle payments — buyers and sellers meet up and pay each other directly (Venmo, Zelle, cash). <a href="privacy.html">Privacy</a></p>
+      <div className="gate-intro">
+        <span className="logo">squirl</span>
+        <div>
+          <p className="eyebrow">DePauw's campus thrift marketplace</p>
+          <h1>Sell quick in real life.</h1>
+          <p className="lead">Squirl is where DePauw students sell what they cannot carry and find what they need, from people on the same campus.</p>
+        </div>
+        <div className="steps">
+          <p className="eyebrow" style={{ marginBottom: 8 }}>How it works</p>
+          {STEPS.map(s => <div className="step" key={s.n}><span>{s.n}</span><div><b>{s.t}</b><p>{s.d}</p></div></div>)}
+        </div>
+      </div>
+      <div className="gate-panel">
+        <div className="gate-box">
+          <h2>Sign up or log in</h2>
+          <p>One step for both. Use your DePauw Google account and we will create your account the first time.</p>
+          <button className="btn form full" onClick={signIn}>Continue with your DePauw Google account</button>
+          <div className="err" role="alert">{error}</div>
+          <p className="fine">Only @depauw.edu accounts can see listings. Buyers and sellers meet up and pay each other directly. <a href="privacy.html">Privacy</a></p>
+        </div>
       </div>
     </section>
   );

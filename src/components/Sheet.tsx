@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import Icon from './Icon';
 
 interface Props {
   title: string;
@@ -15,7 +16,7 @@ export default function Sheet({ title, headId, hidden, onClose, sheetRef, childr
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={headId} ref={sheetRef}>
         <div className="sheet-head">
           <h2 id={headId}>{title}</h2>
-          <button className="x" onClick={onClose} aria-label="Close">✕</button>
+          <button className="iconbtn" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <div className="sheet-body">{children}</div>
       </div>

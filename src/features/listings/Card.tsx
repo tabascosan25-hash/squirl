@@ -1,10 +1,12 @@
 import { api, type Listing } from '../../api';
+import Icon from '../../components/Icon';
 import { timeLeft } from '../../lib/deadline';
 import { ago, money } from '../../lib/format';
-import { CAT_ICON } from './categories';
 import { priceLabel } from './price';
 
-export default function Card({ listing: l, onOpen }: { listing: Listing; onOpen: (id: string) => void }) {
+interface Props { listing: Listing; selected?: boolean; onOpen: (id: string) => void }
+
+export default function Card({ listing: l, selected, onOpen }: Props) {
   const available = l.status === 'Available';
   const deadline = available ? l.offer_deadline : null;
   const left = deadline ? timeLeft(deadline) : null;
@@ -12,7 +14,7 @@ export default function Card({ listing: l, onOpen }: { listing: Listing; onOpen:
   const cover = l.photos?.[0];
 
   return (
-    <button className="card" onClick={() => onOpen(l.id)}>
+    <button className="card" aria-current={selected ? 'true' : undefined} aria-label={`${l.title}, ${priceLabel(l)}`} onClick={() => onOpen(l.id)}>
       <div className="thumb">
         {cover ? (
           <img key={cover} loading="lazy" decoding="async" alt="" src={api.thumbUrl(cover)}
@@ -20,18 +22,15 @@ export default function Card({ listing: l, onOpen }: { listing: Listing; onOpen:
               const img = e.currentTarget, full = api.photoUrl(cover);
               if (img.getAttribute('src') !== full) img.src = full; // older uploads have no thumbnail
             }} />
-        ) : (CAT_ICON[l.category] || '📦')}
-        {!available && <span className={`badge ${l.status.toLowerCase()}`}>{l.status}</span>}
-        {available && l.top_offer >= 0 && <span className="badge offer">Offer {money(l.top_offer)}</span>}
-        {deadline && (left == null
-          ? <span className="badge dl">⌛ Seller choosing</span>
-          : soon && <span className="badge dl">⏰ {left} left</span>)}
+        ) : <Icon name="box" size={56} />}
+        <div className="tags">
+          {!available && <span className="tag solid">{l.status}</span>}
+          {available && l.top_offer >= 0 && <span className="tag hl">Offer {money(l.top_offer)}</span>}
+          {deadline && (left == null ? <span className="tag">Seller choosing</span> : soon && <span className="tag">{left} left</span>)}
+        </div>
       </div>
-      <div className="meta">
-        <div className="price">{priceLabel(l)}</div>
-        <div className="title">{l.title}</div>
-        <div className="sub">{l.condition} · {ago(l.created_at)}{l.comment_count ? ` · 💬 ${l.comment_count}` : ''}</div>
-      </div>
+      <span className="t"><span>{l.title}</span><b>{priceLabel(l)}</b></span>
+      <span className="s">{l.seller_name} · {ago(l.created_at)}</span>
     </button>
   );
 }

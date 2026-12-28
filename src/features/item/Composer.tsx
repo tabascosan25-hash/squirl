@@ -11,20 +11,21 @@ interface Props {
   toast: (msg: string) => void;
 }
 
+const QUICK = ['Is this still available?', 'Can I pick up Saturday?', 'Would you take less?'];
+
+/** Buyers get an offer box and a message box; the seller gets a reply box. Everything goes through api.addComment. */
 export default function Composer({ listing, user, onSent, toast }: Props) {
   const mine = listing.seller_id === user.id;
+  const asking = listing.price == null ? null : Number(listing.price);
   const [text, setText] = useState('');
   const [offerText, setOfferText] = useState('');
+  const [note, setNote] = useState('');
   const [contact, setContact] = useState(lastContact);
   const [sending, setSending] = useState(false);
+  const [msgOpen, setMsgOpen] = useState(false);
   const contactRef = useRef<HTMLInputElement>(null);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const body = text.trim();
-    const offer = mine || offerText === '' ? null : Number(offerText);
-    if (!body && offer == null) return;
-    if (offer != null && (isNaN(offer) || offer < 0)) return toast('Offer must be a positive number');
+  async function send(body: string, offer: number | null) {
     if (!mine && !contact.trim()) {
       contactRef.current?.focus();
       return toast('Add the best way for the seller to reach you');
@@ -36,9 +37,8 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
         offer, contact: mine ? null : contact.trim(),
       });
       if (!mine) saveContact(contact.trim());
-      setText('');
-      setOfferText('');
       await onSent();
+      return true;
     } catch (err) {
       toast('Could not send: ' + (err as Error).message);
     } finally {
@@ -46,15 +46,62 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
     }
   }
 
+  async function submitOffer(e: FormEvent) {
+    e.preventDefault();
+    const offer = Number(offerText);
+    if (offerText === '' || isNaN(offer) || offer < 0) return toast('Enter your offer as a number, for example 40');
+    if (await send(note.trim(), offer)) { setOfferText(''); setNote(''); }
+  }
+
+  async function submitMessage(e: FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    if (await send(text.trim(), null)) setText('');
+  }
+
+  if (mine) {
+    return (
+      <form className="composer" onSubmit={submitMessage} noValidate>
+        <label className="label" htmlFor="reply">Reply to buyers</label>
+        <textarea id="reply" className="input" maxLength={500} rows={2} value={text} onChange={e => setText(e.target.value)} />
+        <button className="btn outline form" type="submit" disabled={sending}>Send reply</button>
+        <p className="help">Everyone on Squirl can see comments.</p>
+      </form>
+    );
+  }
+
+  const pct = (f: number) => asking != null && setOfferText(String(Math.round(asking * f)));
   return (
-    <form className="composer" onSubmit={submit} noValidate>
-      <div className="row">
-        <textarea maxLength={500} rows={1} placeholder={mine ? 'Reply…' : 'Ask or comment…'} value={text} onChange={e => setText(e.target.value)} />
-        {!mine && <input className="offer-in" type="number" min="0" step="1" inputMode="decimal" placeholder="$ offer" value={offerText} onChange={e => setOfferText(e.target.value)} />}
-        <button className="btn" type="submit" disabled={sending}>Send</button>
+    <div className="composer">
+      <div className="field" style={{ margin: 0 }}>
+        <label htmlFor="contact">How can the seller reach you?</label>
+        <input id="contact" ref={contactRef} type="text" maxLength={100} placeholder="IG, phone or email" value={contact} onChange={e => setContact(e.target.value)} />
+        <p className="help" style={{ marginTop: 6 }}>Only the seller sees this.</p>
       </div>
-      {!mine && <input ref={contactRef} className="contact-in" type="text" maxLength={100} placeholder="Best way to reach you (IG, phone, email) — only the seller sees this" value={contact} onChange={e => setContact(e.target.value)} />}
-      <div className="hint">{mine ? 'Everyone on Squirl can see comments.' : 'Comments are public to DePauw. Add a $ amount to make an offer — the highest one shows on the listing. Your contact info is only shown to the seller.'}</div>
-    </form>
+      <form className="box" onSubmit={submitOffer} noValidate>
+        <label className="eyebrow" htmlFor="offer">Your offer</label>
+        <div className="amount"><span>$</span><input id="offer" type="number" min="0" step="1" inputMode="decimal" value={offerText} onChange={e => setOfferText(e.target.value)} /></div>
+        {asking != null && asking > 0 && (
+          <div className="pcts">
+            {[[0.9, '10% off'], [0.8, '20% off'], [0.7, '30% off']].map(([f, label]) =>
+              <button key={label} type="button" className="btn quiet" onClick={() => pct(f as number)}>{label}</button>)}
+          </div>
+        )}
+        <label className="label" htmlFor="note" style={{ margin: 0 }}>Note to the seller (optional)</label>
+        <input id="note" className="input" type="text" maxLength={200} value={note} onChange={e => setNote(e.target.value)} />
+        <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
+        <p className="help">The highest offer shows on the listing. Offers are public to DePauw.</p>
+      </form>
+      <button className="btn outline form" aria-expanded={msgOpen} onClick={() => setMsgOpen(o => !o)}>Message {listing.seller_name}</button>
+      {msgOpen && (
+        <form className="box soft" onSubmit={submitMessage} noValidate>
+          <div className="chips">{QUICK.map(t => <button key={t} type="button" className="chip" style={{ fontSize: 13 }} onClick={() => setText(t)}>{t}</button>)}</div>
+          <label className="label" htmlFor="msg" style={{ margin: 0 }}>Message</label>
+          <textarea id="msg" className="input" rows={3} maxLength={500} placeholder="Write a message" value={text} onChange={e => setText(e.target.value)} />
+          <button className="btn outline form" type="submit" disabled={sending}>Send message</button>
+          <p className="help">Messages are comments on this item, so everyone at DePauw can read them.</p>
+        </form>
+      )}
+    </div>
   );
 }

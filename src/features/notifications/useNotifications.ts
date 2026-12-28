@@ -43,7 +43,7 @@ export function useNotifications(toast: (msg: string) => void) {
       if (on) {
         const allowed = await enablePush();
         setPushOn(allowed);
-        toast(allowed ? 'Push alerts are on 📲' : 'Notifications were not allowed');
+        toast(allowed ? 'Push alerts are on' : 'Notifications were not allowed');
       } else {
         await disablePush();
         setPushOn(false);

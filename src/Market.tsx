@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Listing, type User } from './api';
 import Toast, { useToast } from './components/Toast';
-import ItemSheet from './features/item/ItemSheet';
-import Browse, { DEFAULT_FILTERS, type Filters } from './features/listings/Browse';
+import ItemDetail from './features/item/ItemDetail';
+import { applyFilters, DEFAULT_FILTERS, Grid, type Filters } from './features/listings/Browse';
+import FilterPanel from './features/listings/FilterPanel';
 import { useListings } from './features/listings/useListings';
 import NotificationBell from './features/notifications/NotificationBell';
 import { disablePush } from './features/notifications/push';
 import { useNotifications } from './features/notifications/useNotifications';
 import SellSheet from './features/sell/SellSheet';
+import Shop from './features/shop/Shop';
 import Header from './Header';
 import { useItemRoute } from './lib/useItemRoute';
+import { readViewed, rememberViewed } from './lib/viewed';
 
 /** Everything a signed-in person sees. */
 export default function Market({ user }: { user: User }) {
@@ -21,13 +24,17 @@ export default function Market({ user }: { user: User }) {
   const [panel, setPanel] = useState<'menu' | 'notifications' | null>(null);
   const [selling, setSelling] = useState<{ listing: Listing | null } | null>(null);
   const closeSell = useRef<(() => void) | null>(null);
+  const [viewedIds, setViewedIds] = useState(readViewed);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
-  const overlayOpen = !!openListing || !!selling;
+  const overlayOpen = !!selling;
+  const openId = openListing ? String(openListing.id) : null;
+  const shown = applyFilters(listings, filters, user.id);
   const patch = useCallback((p: Partial<Filters>) => setFilters(f => ({ ...f, ...p })), []);
   const { load: loadNotifications } = notifications;
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { if (openId) setViewedIds(rememberViewed(openId)); }, [openId]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -73,7 +80,7 @@ export default function Market({ user }: { user: User }) {
       patch({ cat: 'All', mine: false });
     }
     await refresh();
-    toast(isNew ? 'Posted! 🎉' : 'Saved ✓');
+    toast(isNew ? 'Posted' : 'Saved');
   }
 
   async function signOut() {
@@ -82,16 +89,21 @@ export default function Market({ user }: { user: User }) {
     await api.signOut();
   }
 
+  const mode = openListing ? 'show-item' : route.shopId ? 'show-shop' : '';
+  const goBrowse = (mine: boolean) => { patch({ mine }); route.close(); };
+  const post = () => setSelling({ listing: null });
+
   return (
     <>
       <Header
         user={user}
         mine={filters.mine}
         menuOpen={panel === 'menu'}
-        onHome={() => { patch({ cat: 'All', q: '', mine: false }); route.close(); window.scrollTo(0, 0); }}
-        onToggleMine={() => patch({ mine: !filters.mine })}
+        onHome={() => { patch({ cat: 'All', cond: 'Any', q: '', mine: false }); route.close(); window.scrollTo(0, 0); }}
+        onToggleMine={goBrowse}
         onToggleMenu={() => setPanel(p => (p === 'menu' ? null : 'menu'))}
         onSignOut={signOut}
+        onPost={post}
         bell={
           <NotificationBell
             notifications={notifications}
@@ -101,22 +113,48 @@ export default function Market({ user }: { user: User }) {
           />
         }
       />
-      <Browse listings={listings} loaded={loaded} userId={user.id} filters={filters} onFilters={patch} onOpen={route.open} />
-      <button className="btn fab" onClick={() => setSelling({ listing: null })}>＋ Sell</button>
-
-      {openListing && (
-        <ItemSheet
-          key={openListing.id}
-          listing={openListing}
-          user={user}
-          hidden={!!selling}
-          onClose={route.close}
-          onEdit={() => setSelling({ listing: openListing })}
-          onDeleted={async () => { route.close(); await refresh(); }}
-          refresh={refresh}
-          toast={toast}
-        />
-      )}
+      <div className={'shell ' + mode}>
+        <aside className="col-filters" aria-label="Search and filters">
+          <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
+        </aside>
+        <main className="col-main">
+          {route.shopId ? (
+            <Shop sellerId={route.shopId} listings={listings} selectedId={openId} isMe={route.shopId === user.id} onOpen={route.open} onBack={route.close} />
+          ) : (
+            <>
+              <details className="mobile-filters">
+                <summary>Search, sort and filters</summary>
+                <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
+              </details>
+              <div className="page-head">
+                <h1>{filters.mine ? 'Your listings' : 'Recent listings'}</h1>
+                <span>{shown.length} item{shown.length === 1 ? '' : 's'}</span>
+              </div>
+              <Grid items={shown} loaded={loaded} filters={filters} selectedId={openId} onOpen={route.open} />
+            </>
+          )}
+        </main>
+        <section className="col-detail" aria-label="Item details">
+          <div className="col-detail-inner">
+            {openListing ? (
+              <ItemDetail
+                key={openListing.id}
+                listing={openListing}
+                listings={listings}
+                viewedIds={viewedIds}
+                user={user}
+                onBack={route.close}
+                onEdit={() => setSelling({ listing: openListing })}
+                onDeleted={async () => { route.close(); await refresh(); }}
+                onOpen={route.open}
+                onShop={route.openShop}
+                refresh={refresh}
+                toast={toast}
+              />
+            ) : <p className="help" style={{ fontSize: 15, lineHeight: '24px', color: 'var(--sq-ink-2)' }}>Select an item to see its details and send an offer.</p>}
+          </div>
+        </section>
+      </div>
       {selling && (
         <SellSheet listing={selling.listing} category={filters.cat} user={user} onClose={dismissSell} onSaved={saved} toast={toast} closeRef={closeSell} />
       )}

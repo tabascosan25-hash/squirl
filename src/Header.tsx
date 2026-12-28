@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { User } from './api';
+import Icon from './components/Icon';
 import { initials } from './lib/format';
 import { userName } from './lib/user';
 
@@ -8,21 +9,27 @@ interface Props {
   mine: boolean;
   menuOpen: boolean;
   onHome: () => void;
-  onToggleMine: () => void;
+  onToggleMine: (mine: boolean) => void;
   onToggleMenu: () => void;
   onSignOut: () => void;
+  onPost: () => void;
   bell: ReactNode;
 }
 
-export default function Header({ user, mine, menuOpen, onHome, onToggleMine, onToggleMenu, onSignOut, bell }: Props) {
+export default function Header({ user, mine, menuOpen, onHome, onToggleMine, onToggleMenu, onSignOut, onPost, bell }: Props) {
   const picture = user.user_metadata?.avatar_url;
   return (
-    <header>
-      <div className="bar">
-        <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>🐿️ Squirl <small>DePauw</small></a>
-        <div className="spacer" />
+    <header className="top">
+      <div className="top-l">
+        <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>squirl</a>
+        <nav className="nav" aria-label="Main">
+          <button aria-current={mine ? undefined : 'page'} onClick={() => onToggleMine(false)}>Browse</button>
+          <button aria-current={mine ? 'page' : undefined} onClick={() => onToggleMine(true)}>Selling</button>
+        </nav>
+      </div>
+      <div className="top-r">
         {bell}
-        <button className="btn small ghost" onClick={onToggleMine}>{mine ? 'All items' : 'My items'}</button>
+        <button className="btn" onClick={onPost}><Icon name="plus" /> Post an item</button>
         <button className="avatar" aria-label="Account" onClick={e => { e.stopPropagation(); onToggleMenu(); }}>
           {picture ? <img src={picture} alt="" referrerPolicy="no-referrer" /> : initials(userName(user))}
         </button>

@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api, type Listing, type ListingInput, type User } from '../../api';
+import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { defaultDeadline, toLocalInput } from '../../lib/deadline';
 import { userName } from '../../lib/user';
@@ -75,7 +76,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
     setError(problem);
     if (problem || !deadline) return;
 
-    setBusy(picked.some(p => p.blob) ? 'Uploading photos…' : 'Saving…');
+    setBusy(picked.some(p => p.blob) ? 'Uploading photos' : 'Saving');
     try {
       const photos: string[] = [];
       for (const p of picked) photos.push(p.path || await api.upload(user.id, p.blob!, p.thumb));
@@ -109,10 +110,10 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
                 <div className="ph" key={p.url}>
                   <img src={p.url} alt="" onError={e => { if (p.full && e.currentTarget.getAttribute('src') !== p.full) e.currentTarget.src = p.full; }} />
                   {i === 0 && <span className="first">Cover</span>}
-                  <button type="button" className="rm" aria-label="Remove photo" onClick={() => setPicked(all => all.filter(x => x !== p))}>✕</button>
+                  <button type="button" className="rm" aria-label="Remove photo" onClick={() => setPicked(all => all.filter(x => x !== p))}><Icon name="close" size={12} /></button>
                 </div>
               ) : (
-                <div className="ph" key={i} role="button" aria-label="Add photo" onClick={() => fileInput.current?.click()}>{i === picked.length ? '＋' : ''}</div>
+                <button type="button" className="ph" key={i} aria-label="Add photo" disabled={i !== picked.length} onClick={() => fileInput.current?.click()}>{i === picked.length && <Icon name="plus" size={20} />}</button>
               );
             })}
           </div>
@@ -125,19 +126,19 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
           <div className="field"><label htmlFor="fCond">Condition</label>
             <select id="fCond" {...bind('condition')}>{['New', 'Like new', 'Good', 'Fair'].map(c => <option key={c}>{c}</option>)}</select></div>
         </div>
-        <div style={{ margin: '-8px 0 14px', fontSize: 12, color: 'var(--muted)' }}>Buyers can offer above or below your asking price. 0 = free.</div>
+        <div className="help" style={{ margin: '-8px 0 16px' }}>Buyers can offer above or below your asking price. 0 = free.</div>
         <div className="field"><label htmlFor="fDeadline">Best offer deadline <span className="help">— offers after this are marked late. You can extend it anytime.</span></label>
           <input type="datetime-local" id="fDeadline" {...bind('deadline')} /></div>
         <div className="field"><label htmlFor="fCat">Category</label>
           <select id="fCat" {...bind('category')}>
-            <option value="">Choose a category…</option>
+            <option value="">Choose a category</option>
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
           <div className="help" style={{ marginTop: 6 }}>Plugs in (fridge, microwave, lamp, fan) → Electronics &amp; Appliances · Dishes, pots, utensils → Kitchen &amp; Dining · Baskets, drawers, organizers → Furniture &amp; Storage</div></div>
         <div className="field"><label htmlFor="fDesc">Description <span className="help">— size, brand, pickup spot &amp; timing</span></label><textarea id="fDesc" maxLength={1500} {...bind('description')} /></div>
         <div className="field"><label htmlFor="fContact">Contact <span className="help">— optional, e.g. IG handle. Buyers can also just comment.</span></label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
         {error && <div className="err">{error}</div>}
-        <button className="btn" type="submit" disabled={!!busy} style={{ width: '100%', padding: 13 }}>{busy || (listing ? 'Save changes' : 'Post listing')}</button>
+        <button className="btn form full" type="submit" disabled={!!busy}>{busy || (listing ? 'Save changes' : 'Post listing')}</button>
       </form>
     </Sheet>
   );
