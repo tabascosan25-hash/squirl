@@ -156,7 +156,7 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
       <div className="section-gap">
         <p className="eyebrow">Questions and offers{comments && ` (${comments.length})`}</p>
         {comments?.length === 0 && <p className="empty-note">No comments yet. Ask a question or make an offer.</p>}
-        <div>
+        <div className="thread">
           {comments?.map(c => (
             <div className="comment" key={c.id}>
               <Avatar name={c.user_name} small />
