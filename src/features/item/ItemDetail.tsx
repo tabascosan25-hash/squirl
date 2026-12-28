@@ -4,7 +4,7 @@ import Avatar from '../../components/Avatar';
 import Icon from '../../components/Icon';
 import { fmtDeadline, timeLeft } from '../../lib/deadline';
 import { ago, money } from '../../lib/format';
-import { priceLabel, priceSub } from '../listings/price';
+import { priceLabel } from '../listings/price';
 import Composer from './Composer';
 import Gallery from './Gallery';
 
@@ -96,7 +96,6 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
       <button className="back only-mobile" onClick={onBack}><Icon name="back" /> Back to browse</button>
       <Gallery listing={l} />
       <div className="d-head"><h2>{l.title}</h2><span className="p">{priceLabel(l)}</span></div>
-      <p className="d-sub">{priceSub(l)}</p>
       <div className="tags">
         <span className={l.status === 'Sold' ? 'tag solid' : 'tag'}>{l.status}</span>
         <span className="tag">{l.condition}</span>
@@ -105,7 +104,7 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
       </div>
       {deadline && (left
         ? <div className="notice"><Icon name="clock" /> Best offers by <b>{fmtDeadline(deadline)}</b>. {left} left.</div>
-        : <div className="notice past">The offer deadline ({fmtDeadline(deadline)}) has passed and the seller is choosing. Late offers are still welcome.</div>)}
+        : <div className="notice past">Deadline passed ({fmtDeadline(deadline)}).</div>)}
       {l.description && <p className="desc">{l.description}</p>}
       <div className="rows">
         <div className="row"><span className="grow strong">Condition</span><span className="m">{l.condition}</span></div>
@@ -115,7 +114,7 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
 
       <div className="seller-card">
         <Avatar name={l.seller_name} solid />
-        <div className="who"><b>{l.seller_name}{mine ? ' (you)' : ''}</b><span className="m">Student seller</span></div>
+        <div className="who"><b>{l.seller_name}{mine ? ' (you)' : ''}</b></div>
         <button className="link" aria-label={`View ${l.seller_name}'s shop`} onClick={() => onShop(l.seller_id)}>View shop</button>
       </div>
 
@@ -135,7 +134,7 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
             <div><b>{comments ? comments.length : l.comment_count}</b><span>Comments</span></div>
           </div>
           <p className="eyebrow" style={{ marginTop: 8 }}>Offers inbox</p>
-          {comments && offers.length === 0 && <p className="empty-note">No offers yet. Share the listing to get the first one.</p>}
+          {comments && offers.length === 0 && <p className="empty-note">No offers yet.</p>}
           <div className="rows">
             {offers.map(o => (
               <div className="row" key={o.id} style={{ alignItems: 'center' }}>
@@ -150,12 +149,12 @@ export default function ItemDetail({ listing: l, listings, viewedIds, user, onBa
       )}
 
       {l.status === 'Sold'
-        ? <p className="notice past">This item is sold.</p>
+        ? <p className="notice past">Sold.</p>
         : <Composer listing={l} user={user} onSent={afterComment} toast={toast} />}
 
       <div className="section-gap">
         <p className="eyebrow">Questions and offers{comments && ` (${comments.length})`}</p>
-        {comments?.length === 0 && <p className="empty-note">No comments yet. Ask a question or make an offer.</p>}
+        {comments?.length === 0 && <p className="empty-note">No comments yet.</p>}
         <div className="thread">
           {comments?.map(c => (
             <div className="comment" key={c.id}>

@@ -65,7 +65,6 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
         <label className="label" htmlFor="reply">Reply to buyers</label>
         <textarea id="reply" className="input" maxLength={500} rows={2} value={text} onChange={e => setText(e.target.value)} />
         <button className="btn outline form" type="submit" disabled={sending}>Send reply</button>
-        <p className="help">Everyone on Squirl can see comments.</p>
       </form>
     );
   }
@@ -90,7 +89,7 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
         <label className="label" htmlFor="note" style={{ margin: 0 }}>Note to the seller (optional)</label>
         <input id="note" className="input" type="text" maxLength={200} value={note} onChange={e => setNote(e.target.value)} />
         <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
-        <p className="help">The highest offer shows on the listing. Offers are public to DePauw.</p>
+        <p className="help">Offers are public.</p>
       </form>
       <button className="btn outline form" aria-expanded={msgOpen} onClick={() => setMsgOpen(o => !o)}>Message {listing.seller_name}</button>
       {msgOpen && (
@@ -99,7 +98,7 @@ export default function Composer({ listing, user, onSent, toast }: Props) {
           <label className="label" htmlFor="msg" style={{ margin: 0 }}>Message</label>
           <textarea id="msg" className="input" rows={3} maxLength={500} placeholder="Write a message" value={text} onChange={e => setText(e.target.value)} />
           <button className="btn outline form" type="submit" disabled={sending}>Send message</button>
-          <p className="help">Messages are comments on this item, so everyone at DePauw can read them.</p>
+          <p className="help">Public comment.</p>
         </form>
       )}
     </div>

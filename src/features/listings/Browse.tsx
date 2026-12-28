@@ -70,9 +70,9 @@ export function Grid({ items, loaded, filters, selectedId, onOpen, onFilters }: 
       </div>
       <div className="grid">{shown.map(l => <Card key={l.id} listing={l} selected={String(l.id) === selectedId} onOpen={onOpen} />)}</div>
       {loaded && items.length === 0 && (
-        <p className="empty">{mine ? 'You have not listed anything yet. Choose Post an item to list your first one.'
-          : q || cat !== 'All' || cond !== 'Any' ? 'Nothing matches. Clear a filter or try another word.'
-          : 'No listings yet. Be the first to post something.'}</p>
+        <p className="empty">{mine ? 'Nothing listed yet.'
+          : q || cat !== 'All' || cond !== 'Any' ? 'No matches.'
+          : 'No listings yet.'}</p>
       )}
       {pages > 1 && (
         <nav className="pager" aria-label="Pages">

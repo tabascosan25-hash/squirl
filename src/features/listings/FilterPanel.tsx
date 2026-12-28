@@ -59,7 +59,7 @@ export default function FilterPanel({ listings, filters, onFilters, onOpen, onSh
       <div className="push">
         <Group label="Top sellers">
           {sellers.length === 0
-            ? <p className="empty-note">Be the first on the list. <button className="link" onClick={onPost}>Post an item</button> and you will show up here.</p>
+            ? <p className="empty-note">Be the first on the list. <button className="link" onClick={onPost}>Post an item</button></p>
             : <div className="rows">{sellers.map((s, i) => (
                 <button key={s.id} className="row" onClick={() => onShop(s.id)}>
                   <span className="n">{i + 1}</span><span className="grow">{s.name}</span><span className="m">{s.active} active</span>
@@ -67,7 +67,7 @@ export default function FilterPanel({ listings, filters, onFilters, onOpen, onSh
         </Group>
         <Group label="Just offered">
           {offered.length === 0
-            ? <p className="empty-note">No offers yet. Be the first to make one.</p>
+            ? <p className="empty-note">No offers yet.</p>
             : <div className="rows">{offered.map(l => (
                 <button key={l.id} className="row" onClick={() => onOpen(l.id)}>
                   <span className="grow">{l.title}</span><span className="strong">{money(l.top_offer)}</span>

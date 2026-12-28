@@ -150,7 +150,7 @@ export default function Market({ user }: { user: User }) {
                 refresh={refresh}
                 toast={toast}
               />
-            ) : <p className="help" style={{ fontSize: 15, lineHeight: '24px', color: 'var(--sq-ink-2)' }}>Select an item to see its details and send an offer.</p>}
+            ) : <p className="help" style={{ fontSize: 15, lineHeight: '24px', color: 'var(--sq-ink-2)' }}>Select an item.</p>}
           </div>
         </section>
       </div>
