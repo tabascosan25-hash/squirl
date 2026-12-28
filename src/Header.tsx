@@ -6,11 +6,10 @@ import { userName } from './lib/user';
 
 interface Props {
   user: User;
-  tab: 'browse' | 'selling' | 'chats';
-  chatUnread: number;
+  tab: 'browse' | 'selling';
   menuOpen: boolean;
   onHome: () => void;
-  onTab: (tab: 'browse' | 'selling' | 'chats') => void;
+  onTab: (tab: 'browse' | 'selling') => void;
   onSettings: () => void;
   onToggleMenu: () => void;
   onSignOut: () => void;
@@ -18,7 +17,7 @@ interface Props {
   bell: ReactNode;
 }
 
-export default function Header({ user, tab, chatUnread, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, bell }: Props) {
+export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, bell }: Props) {
   const picture = user.user_metadata?.avatar_url;
   return (
     <header className="top">
@@ -27,7 +26,6 @@ export default function Header({ user, tab, chatUnread, menuOpen, onHome, onTab,
         <nav className="nav" aria-label="Main">
           <button aria-current={tab === 'browse' ? 'page' : undefined} onClick={() => onTab('browse')}>Browse</button>
           <button aria-current={tab === 'selling' ? 'page' : undefined} onClick={() => onTab('selling')}>Selling</button>
-          <button aria-current={tab === 'chats' ? 'page' : undefined} onClick={() => onTab('chats')}>Chats{chatUnread > 0 && <span className="count"> {chatUnread}</span>}</button>
         </nav>
       </div>
       <div className="top-r">

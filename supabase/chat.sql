@@ -48,3 +48,14 @@ create table if not exists notify_prefs (
 );
 alter table notify_prefs enable row level security;
 create policy prefs_own on notify_prefs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- PROPOSAL, not applied: make comments (offers and questions) visible only to their author and the seller.
+-- The app already hides other people's comments, but only this policy enforces it. I could not see your current
+-- policies on `comments`, so check them first, drop the existing select policy, then adapt this.
+-- create policy comments_private_read on comments for select
+--   using (
+--     user_id = auth.uid()
+--     or exists (select 1 from listings l where l.id = comments.listing_id and l.seller_id = auth.uid())
+--   );
+-- Note: listings(select comments(offer)) is used for the top offer and the comment count. With this policy those
+-- numbers would only count what the viewer may see, so move them into a view or a column on `listings`.

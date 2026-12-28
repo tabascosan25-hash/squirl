@@ -28,7 +28,6 @@ export default function NotifySettings({ onClose, toast }: Props) {
     <Sheet title="Notification settings" headId="notifyHead" onClose={onClose}>
       {!p ? <p className="help">Loading</p> : (
         <form noValidate onSubmit={save}>
-          <p className="help" style={{ marginBottom: 16 }}>Notify me about messages and offers:</p>
           <label className="check"><input type="checkbox" checked disabled /> In the app</label>
           <label className="check"><input type="checkbox" checked={p.push} onChange={e => set({ push: e.target.checked })} /> Push alert</label>
           <label className="check"><input type="checkbox" checked={p.email} onChange={e => set({ email: e.target.checked })} /> Email</label>

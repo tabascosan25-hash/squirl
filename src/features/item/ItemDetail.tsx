@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, type ChatThread, type Comment, type Listing, type Status, type User } from '../../api';
+import { api, type Comment, type Listing, type Status, type User } from '../../api';
 import Avatar from '../../components/Avatar';
 import Icon from '../../components/Icon';
 import { fmtDeadline, timeLeft } from '../../lib/deadline';
 import { ago, money } from '../../lib/format';
 import { priceLabel } from '../listings/price';
-import ChatPanel from '../chat/ChatPanel';
 import Composer from './Composer';
 import Gallery from './Gallery';
 
@@ -13,9 +12,7 @@ interface Props {
   listing: Listing;
   listings: Listing[];
   viewedIds: string[];
-  threads: ChatThread[];
-  initialPeer: { id: string; name: string } | null;
-  onChatChanged: () => void;
+  onChat: (peerId: string, peerName: string) => void;
   user: User;
   onBack: () => void;
   onEdit: () => void;
@@ -46,9 +43,8 @@ function Minis({ label, items, onOpen }: { label: string; items: Listing[]; onOp
 }
 
 /** Render with key={listing.id} so one item's comments never appear under another. */
-export default function ItemDetail({ listing: l, listings, viewedIds, threads, initialPeer, onChatChanged, user, onBack, onEdit, onDeleted, onOpen, onShop, refresh, toast }: Props) {
+export default function ItemDetail({ listing: l, listings, viewedIds, onChat, user, onBack, onEdit, onDeleted, onOpen, onShop, refresh, toast }: Props) {
   const [comments, setComments] = useState<Comment[] | null>(null);
-  const [peer, setPeer] = useState<{ id: string; name: string } | null>(initialPeer);
   const alive = useRef(true);
   const mine = l.seller_id === user.id;
 
@@ -88,7 +84,8 @@ export default function ItemDetail({ listing: l, listings, viewedIds, threads, i
     catch { toast('Could not delete'); }
   }
 
-  const offers = (comments ?? []).filter(c => c.offer != null).sort((a, b) => Number(b.offer) - Number(a.offer));
+  const visible = (comments ?? []).filter(c => mine || c.user_id === user.id);
+  const offers = visible.filter(c => c.offer != null).sort((a, b) => Number(b.offer) - Number(a.offer));
   const top = offers[0] ?? null;
   const deadline = l.status === 'Available' ? l.offer_deadline : null;
   const left = deadline ? timeLeft(deadline) : null;
@@ -105,7 +102,7 @@ export default function ItemDetail({ listing: l, listings, viewedIds, threads, i
         <span className={l.status === 'Sold' ? 'tag solid' : 'tag'}>{l.status}</span>
         <span className="tag">{l.condition}</span>
         <span className="tag">{l.category}</span>
-        {top && <span className="tag hl">Top offer {money(top.offer)}</span>}
+        {l.top_offer >= 0 && l.status === 'Available' && <span className="tag hl">Top offer {money(l.top_offer)}</span>}
       </div>
       {deadline && (left
         ? <div className="notice"><Icon name="clock" /> Best offers by <b>{fmtDeadline(deadline)}</b>. {left} left.</div>
@@ -153,31 +150,15 @@ export default function ItemDetail({ listing: l, listings, viewedIds, threads, i
         </div>
       )}
 
-      {mine && (
-        <div className="section-gap">
-          <p className="eyebrow">Chats about this item</p>
-          {threads.filter(t => String(t.listing_id) === String(l.id)).length === 0 && <p className="empty-note">No chats yet.</p>}
-          <div className="rows">
-            {threads.filter(t => String(t.listing_id) === String(l.id)).map(t => (
-              <button key={t.other_id} className="row" aria-current={peer?.id === t.other_id ? 'true' : undefined} onClick={() => setPeer({ id: t.other_id, name: t.other_name })}>
-                <span className="grow"><b style={{ fontWeight: 500 }}>{t.other_name}</b><span className="m clamp">{t.last_body}</span></span>
-                {t.unread > 0 && <span className="tag solid">{t.unread} new</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {peer && <ChatPanel key={peer.id} listingId={String(l.id)} listingTitle={l.title} user={user} peer={peer} onClose={() => setPeer(null)} onChanged={onChatChanged} toast={toast} />}
-
       {l.status === 'Sold'
         ? <p className="notice past">Sold.</p>
-        : <Composer listing={l} user={user} onSent={afterComment} toast={toast} onChat={() => setPeer({ id: l.seller_id, name: l.seller_name })} />}
+        : <Composer listing={l} user={user} onSent={afterComment} toast={toast} onChat={() => onChat(l.seller_id, l.seller_name)} />}
 
       <div className="section-gap">
-        <p className="eyebrow">Questions and offers{comments && ` (${comments.length})`}</p>
-        {comments?.length === 0 && <p className="empty-note">No comments yet.</p>}
+        {(mine || visible.length > 0) && <p className="eyebrow">{mine ? 'Offers and questions' : 'Your offers'} ({visible.length})</p>}
+        {mine && comments?.length === 0 && <p className="empty-note">No comments yet.</p>}
         <div className="thread">
-          {comments?.map(c => (
+          {visible.map(c => (
             <div className="comment" key={c.id}>
               <Avatar name={c.user_name} small />
               <div className="c-body">

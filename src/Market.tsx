@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Listing, type User } from './api';
 import Toast, { useToast } from './components/Toast';
-import ChatList from './features/chat/ChatList';
+import ChatDock, { type Convo } from './features/chat/ChatDock';
 import { useChat } from './features/chat/useChat';
 import ItemDetail from './features/item/ItemDetail';
 import { applyFilters, DEFAULT_FILTERS, Grid, type Filters } from './features/listings/Browse';
@@ -29,8 +29,8 @@ export default function Market({ user }: { user: User }) {
   const closeSell = useRef<(() => void) | null>(null);
   const chat = useChat();
   const { load: loadChats } = chat;
-  const [view, setView] = useState<'browse' | 'chats'>('browse');
-  const [peer, setPeer] = useState<{ id: string; name: string } | null>(null);
+  const [dockOpen, setDockOpen] = useState(false);
+  const [convo, setConvo] = useState<Convo | null>(null);
   const [settings, setSettings] = useState(false);
   const [viewedIds, setViewedIds] = useState(readViewed);
 
@@ -98,17 +98,12 @@ export default function Market({ user }: { user: User }) {
   }
 
   const mode = openListing ? 'show-item' : route.shopId ? 'show-shop' : '';
-  const goTab = (t: 'browse' | 'selling' | 'chats') => {
-    setView(t === 'chats' ? 'chats' : 'browse');
-    if (t !== 'chats') patch({ mine: t === 'selling' });
-    setPeer(null);
-    route.close();
+  const goTab = (t: 'browse' | 'selling') => { patch({ mine: t === 'selling' }); route.close(); };
+  const startChat = (listing: Listing, peerId: string, peerName: string) => {
+    setConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
+    setDockOpen(true);
   };
-  const openChat = (t: { listing_id: string; other_id: string; other_name: string }) => {
-    setPeer({ id: t.other_id, name: t.other_name });
-    route.open(t.listing_id);
-  };
-  const tab = view === 'chats' ? 'chats' : filters.mine ? 'selling' : 'browse';
+  const tab = filters.mine ? 'selling' : 'browse';
   const post = () => setSelling({ listing: null });
 
   return (
@@ -116,9 +111,8 @@ export default function Market({ user }: { user: User }) {
       <Header
         user={user}
         tab={tab}
-        chatUnread={chat.unread}
         menuOpen={panel === 'menu'}
-        onHome={() => { setView('browse'); setPeer(null); patch({ cat: 'All', cond: 'Any', q: '', mine: false, minP: 0, maxP: null }); route.close(); window.scrollTo(0, 0); }}
+        onHome={() => { patch({ cat: 'All', cond: 'Any', q: '', mine: false, minP: 0, maxP: null }); route.close(); window.scrollTo(0, 0); }}
         onTab={goTab}
         onSettings={() => { setPanel(null); setSettings(true); }}
         onToggleMenu={() => setPanel(p => (p === 'menu' ? null : 'menu'))}
@@ -140,8 +134,6 @@ export default function Market({ user }: { user: User }) {
         <main className="col-main">
           {route.shopId ? (
             <Shop sellerId={route.shopId} listings={listings} selectedId={openId} isMe={route.shopId === user.id} onOpen={route.open} onBack={route.close} />
-          ) : view === 'chats' ? (
-            <ChatList threads={chat.threads} selected={openId && peer ? openId + '|' + peer.id : null} onOpen={openChat} />
           ) : (
             <>
               <details className="mobile-filters">
@@ -159,10 +151,8 @@ export default function Market({ user }: { user: User }) {
           <div className="col-detail-inner">
             {openListing ? (
               <ItemDetail
-                key={openListing.id + '|' + (peer?.id ?? '')}
-                threads={chat.threads}
-                initialPeer={peer}
-                onChatChanged={loadChats}
+                key={openListing.id}
+                onChat={(id, name) => startChat(openListing, id, name)}
                 listing={openListing}
                 listings={listings}
                 viewedIds={viewedIds}
@@ -183,6 +173,8 @@ export default function Market({ user }: { user: User }) {
         <SellSheet listing={selling.listing} category={filters.cat} user={user} onClose={dismissSell} onSaved={saved} toast={toast} closeRef={closeSell} />
       )}
       {settings && <NotifySettings onClose={() => setSettings(false)} toast={toast} />}
+      <ChatDock user={user} threads={chat.threads} unread={chat.unread} open={dockOpen} convo={convo}
+        onOpen={setDockOpen} onConvo={setConvo} onChanged={loadChats} toast={toast} />
       <Toast message={message} />
     </>
   );

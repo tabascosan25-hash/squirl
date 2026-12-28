@@ -102,7 +102,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
     <Sheet title={listing ? 'Edit listing' : 'List an item'} headId="sellHead" onClose={requestClose}>
       <form noValidate onSubmit={submit}>
         <div className="field">
-          <label>Photos <span className="help">Up to 5. First is the cover.</span></label>
+          <label>Photos</label>
           <div className="photos">
             {[0, 1, 2, 3, 4].map(i => {
               const p = picked[i];
@@ -121,11 +121,11 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
         </div>
         <div className="field"><label htmlFor="fTitle">Title</label><input type="text" id="fTitle" maxLength={80} placeholder="e.g. Mini fridge (3.2 cu ft)" {...bind('title')} /></div>
         <div className="two">
-          <div className="field"><label htmlFor="fPrice">Asking price ($)</label><input type="number" id="fPrice" min="0" step="1" inputMode="decimal" placeholder="Empty = offers only" {...bind('price')} /></div>
+          <div className="field"><label htmlFor="fPrice">Asking price ($)</label><input type="number" id="fPrice" min="0" step="1" inputMode="decimal" placeholder="Offers only if empty" {...bind('price')} /></div>
           <div className="field"><label htmlFor="fCond">Condition</label>
             <select id="fCond" {...bind('condition')}>{['New', 'Like new', 'Good', 'Fair'].map(c => <option key={c}>{c}</option>)}</select></div>
         </div>
-        <div className="field"><label htmlFor="fDeadline">Best offer deadline <span className="help">Later offers are marked late.</span></label>
+        <div className="field"><label htmlFor="fDeadline">Best offer deadline</label>
           <input type="datetime-local" id="fDeadline" {...bind('deadline')} /></div>
         <div className="field"><label htmlFor="fCat">Category</label>
           <select id="fCat" {...bind('category')}>
@@ -134,7 +134,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
           </select>
 </div>
         <div className="field"><label htmlFor="fDesc">Description</label><textarea id="fDesc" maxLength={1500} {...bind('description')} /></div>
-        <div className="field"><label htmlFor="fContact">Contact <span className="help">Optional</span></label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
+        <div className="field"><label htmlFor="fContact">Contact</label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
         {error && <div className="err">{error}</div>}
         <button className="btn form full" type="submit" disabled={!!busy}>{busy || (listing ? 'Save changes' : 'Post listing')}</button>
       </form>

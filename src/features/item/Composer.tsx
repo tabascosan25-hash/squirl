@@ -16,7 +16,6 @@ interface Props {
 export default function Composer({ listing, user, onSent, toast, onChat }: Props) {
   const mine = listing.seller_id === user.id;
   const asking = listing.price == null ? null : Number(listing.price);
-  const [text, setText] = useState('');
   const [offerText, setOfferText] = useState('');
   const [note, setNote] = useState('');
   const [contact, setContact] = useState(lastContact);
@@ -51,21 +50,7 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
     if (await send(note.trim(), offer)) { setOfferText(''); setNote(''); }
   }
 
-  async function submitMessage(e: FormEvent) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    if (await send(text.trim(), null)) setText('');
-  }
-
-  if (mine) {
-    return (
-      <form className="composer" onSubmit={submitMessage} noValidate>
-        <label className="label" htmlFor="reply">Reply to buyers</label>
-        <textarea id="reply" className="input" maxLength={500} rows={2} value={text} onChange={e => setText(e.target.value)} />
-        <button className="btn outline form" type="submit" disabled={sending}>Send reply</button>
-      </form>
-    );
-  }
+  if (mine) return null;
 
   const pct = (f: number) => asking != null && setOfferText(String(Math.round(asking * f)));
   return (
@@ -73,7 +58,6 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
       <div className="field" style={{ margin: 0 }}>
         <label htmlFor="contact">How can the seller reach you?</label>
         <input id="contact" ref={contactRef} type="text" maxLength={100} placeholder="IG, phone or email" value={contact} onChange={e => setContact(e.target.value)} />
-        <p className="help" style={{ marginTop: 6 }}>Only the seller sees this.</p>
       </div>
       <form className="box" onSubmit={submitOffer} noValidate>
         <label className="eyebrow" htmlFor="offer">Your offer</label>
@@ -84,10 +68,9 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
               <button key={label} type="button" className="btn quiet" onClick={() => pct(f as number)}>{label}</button>)}
           </div>
         )}
-        <label className="label" htmlFor="note" style={{ margin: 0 }}>Note to the seller (optional)</label>
+        <label className="label" htmlFor="note" style={{ margin: 0 }}>Note</label>
         <input id="note" className="input" type="text" maxLength={200} value={note} onChange={e => setNote(e.target.value)} />
         <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
-        <p className="help">Offers are public.</p>
       </form>
       <button className="btn outline form" onClick={onChat}>Message {listing.seller_name}</button>
     </div>
