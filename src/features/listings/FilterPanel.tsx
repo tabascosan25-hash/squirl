@@ -2,7 +2,7 @@ import type { Listing } from '../../api';
 import Icon from '../../components/Icon';
 import { money } from '../../lib/format';
 import { CATEGORIES } from './categories';
-import { CONDITION_OPTIONS, SORTS, type Filters } from './Browse';
+import { CONDITION_OPTIONS, priceBound, type Filters } from './Browse';
 import { justOffered, topSellers } from './insights';
 
 interface Props {
@@ -21,7 +21,10 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 export default function FilterPanel({ listings, filters, onFilters, onOpen, onShop, onPost }: Props) {
   const sellers = topSellers(listings);
   const offered = justOffered(listings);
-  const { q, sort, cat, cond, showSold } = filters;
+  const { q, cat, cond, showSold, minP } = filters;
+  const bound = priceBound(listings);
+  const maxP = Math.min(filters.maxP ?? bound, bound);
+  const lo = Math.min(minP, maxP);
   return (
     <div className="filters">
       <Group label="Search">
@@ -31,20 +34,25 @@ export default function FilterPanel({ listings, filters, onFilters, onOpen, onSh
             value={q} onChange={e => onFilters({ q: e.target.value })} />
         </div>
       </Group>
-      <Group label="Sort">
-        <div className="chips" role="group" aria-label="Sort">
-          {SORTS.map(([key, label]) => <button key={key} className="chip" aria-pressed={sort === key} onClick={() => onFilters({ sort: key })}>{label}</button>)}
-        </div>
+      <Group label="Categories">
+        <ul className="plain" aria-label="Category">
+          {['All', ...CATEGORIES].map(c => <li key={c}><button aria-pressed={cat === c} onClick={() => onFilters({ cat: c })}>{c}</button></li>)}
+        </ul>
       </Group>
-      <Group label="Category">
-        <div className="chips" role="group" aria-label="Category">
-          {['All', ...CATEGORIES].map(c => <button key={c} className="chip" aria-pressed={cat === c} onClick={() => onFilters({ cat: c })}>{c}</button>)}
+      <Group label="Price">
+        <div className="dual">
+          <div className="dual-track"><span className="dual-fill" style={{ left: `${(lo / bound) * 100}%`, right: `${100 - (maxP / bound) * 100}%` }} /></div>
+          <input type="range" min={0} max={bound} step={1} value={lo} aria-label="Lowest price"
+            onChange={e => onFilters({ minP: Math.min(Number(e.target.value), maxP) })} />
+          <input type="range" min={0} max={bound} step={1} value={maxP} aria-label="Highest price"
+            onChange={e => { const v = Math.max(Number(e.target.value), lo); onFilters({ maxP: v >= bound ? null : v }); }} />
         </div>
+        <p className="range-label">${lo} to ${maxP}{filters.maxP == null ? '+' : ''}</p>
       </Group>
       <Group label="Condition">
-        <div className="chips" role="group" aria-label="Condition">
-          {CONDITION_OPTIONS.map(c => <button key={c} className="chip" aria-pressed={cond === c} onClick={() => onFilters({ cond: c })}>{c}</button>)}
-        </div>
+        <ul className="plain" aria-label="Condition">
+          {CONDITION_OPTIONS.map(c => <li key={c}><button aria-pressed={cond === c} onClick={() => onFilters({ cond: c })}>{c}</button></li>)}
+        </ul>
       </Group>
       <label className="check"><input type="checkbox" checked={showSold} onChange={e => onFilters({ showSold: e.target.checked })} /> Show sold items</label>
 

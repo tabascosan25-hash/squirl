@@ -29,7 +29,8 @@ export default function Card({ listing: l, selected, onOpen }: Props) {
           {deadline && (left == null ? <span className="tag">Seller choosing</span> : soon && <span className="tag">{left} left</span>)}
         </div>
       </div>
-      <span className="t"><span>{l.title}</span><b>{priceLabel(l)}</b></span>
+      <span className="t">{l.title}</span>
+      <b className="pr">{priceLabel(l)}</b>
       <span className="s">{l.seller_name} · {ago(l.created_at)}</span>
     </button>
   );
