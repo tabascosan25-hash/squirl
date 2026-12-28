@@ -1,0 +1,88 @@
+export type Status = 'Available' | 'Reserved' | 'Sold';
+
+export interface User {
+  id: string;
+  email?: string;
+  user_metadata?: { full_name?: string; name?: string; avatar_url?: string };
+}
+export interface Session { user: User }
+
+export interface ListingInput {
+  title: string;
+  price: number | null;
+  obo: boolean;
+  offer_deadline: string;
+  category: string;
+  condition: string;
+  description: string;
+  contact: string;
+  photos: string[];
+}
+
+export interface Listing extends Omit<ListingInput, 'offer_deadline' | 'photos'> {
+  id: string;
+  seller_id: string;
+  seller_name: string;
+  status: Status;
+  created_at: string;
+  offer_deadline?: string | null;
+  photos: string[] | null;
+  /** Highest offer, or -1 when there is none. */
+  top_offer: number;
+  comment_count: number;
+}
+
+export interface Comment {
+  id: string;
+  listing_id: string;
+  user_id: string;
+  user_name: string;
+  body: string;
+  offer: number | null;
+  created_at: string;
+  contact: string | null;
+}
+
+export interface NewComment {
+  listing_id: string;
+  user_name: string;
+  body: string;
+  offer: number | null;
+  contact: string | null;
+}
+
+export interface Notification {
+  id: string;
+  listing_id: string | null;
+  kind: string;
+  actor_name: string | null;
+  amount: number | null;
+  listing_title: string | null;
+  detail: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface Api {
+  photoUrl(path: string): string;
+  thumbUrl(path: string): string;
+  session(): Promise<Session | null>;
+  /** Returns a function that unsubscribes. */
+  onAuth(cb: (session: Session | null) => void): () => void;
+  signIn(): Promise<void>;
+  signOut(): Promise<void>;
+  listListings(): Promise<Listing[]>;
+  comments(listingId: string): Promise<Comment[]>;
+  addComment(row: NewComment): Promise<void>;
+  deleteComment(id: string): Promise<void>;
+  notifications(): Promise<Notification[]>;
+  markNotificationsRead(): Promise<void>;
+  savePush(sub: PushSubscriptionJSON): Promise<void>;
+  deletePush(endpoint: string): Promise<void>;
+  upload(userId: string, blob: Blob, thumb?: Blob): Promise<string>;
+  createListing(row: ListingInput & { seller_name: string }): Promise<void>;
+  setStatus(id: string, status: Status): Promise<void>;
+  updateListing(id: string, row: ListingInput): Promise<void>;
+  removePhotos(paths: string[]): Promise<void>;
+  deleteListing(listing: Listing): Promise<void>;
+}

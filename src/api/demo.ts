@@ -1,0 +1,66 @@
+import type { Api, Session, User } from './types';
+
+// In-memory data for local development. Resets on reload.
+export function createDemoApi(): Api {
+  const me: User = { id:'demo-me', email:'you@depauw.edu', user_metadata:{ full_name:'You (demo)' } };
+  const svg = (emoji: string, bg: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><text x="200" y="245" font-size="150" text-anchor="middle">${emoji}</text></svg>`);
+  const h = (n: number) => new Date(Date.now() - n*3600e3).toISOString();
+  const hf = (n: number) => new Date(Date.now() + n*3600e3).toISOString();
+  let L: any[] = [
+    { id:'1', seller_id:'u2', seller_name:'Maya Chen', title:'Mini fridge 3.2 cu ft', price:40, obo:true, category:'Electronics & Appliances', condition:'Good', description:'Works great, freezer section too. Pickup at Hogate.', contact:'@maya.c', photos:[svg('🧊','#dfeef7'),svg('🧃','#eef7df')], status:'Available', created_at:h(2), offer_deadline:hf(30) },
+    { id:'2', seller_id:'demo-me', seller_name:'You (demo)', title:'Monitor 24" 1080p', price:null, obo:false, category:'Electronics & Appliances', condition:'Like new', description:'HDMI cable included.', contact:'', photos:[svg('🖥️','#ece6f7')], status:'Available', created_at:h(5), offer_deadline:hf(-3) },
+    { id:'3', seller_id:'u3', seller_name:'Jordan Lee', title:'Twin XL comforter', price:10, obo:false, category:'Bedding & Linens', condition:'Good', description:'Machine washable, gray.', contact:'', photos:[svg('🛏️','#f3e6d8')], status:'Reserved', created_at:h(26) },
+    { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('📚','#f7f0d9')], status:'Available', created_at:h(50), offer_deadline:hf(300) },
+    { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('🎸','#f7e0d9')], status:'Sold', created_at:h(90) },
+    { id:'6', seller_id:'u2', seller_name:'Maya Chen', title:'Desk lamp', price:8, obo:false, category:'Room Decor', condition:'Like new', description:'', contact:'', photos:[], status:'Available', created_at:h(120), offer_deadline:hf(200) },
+  ];
+  let C: any[] = [
+    { id:'c1', listing_id:'1', user_id:'u3', user_name:'Jordan Lee', body:'Would you take $30?', offer:30, created_at:h(1.5) },
+    { id:'c2', listing_id:'1', user_id:'u5', user_name:'Sam P', body:'$35 and I can pick up today', offer:35, created_at:h(1) },
+    { id:'c3', listing_id:'1', user_id:'u2', user_name:'Maya Chen', body:'Thanks both! Sam, DM me', offer:null, created_at:h(.5) },
+    { id:'c4', listing_id:'2', user_id:'u4', user_name:'Ava R', body:'Is it still available?', offer:null, created_at:h(3) },
+  ];
+  let N: any[] = [
+    { id:'n1', user_id:'demo-me', listing_id:'2', kind:'comment', actor_name:'Ava R', amount:null, listing_title:'Monitor 24" 1080p', detail:null, read_at:null, created_at:h(3) },
+    { id:'n2', user_id:'demo-me', listing_id:'1', kind:'outbid', actor_name:'Sam P', amount:35, listing_title:'Mini fridge 3.2 cu ft', detail:null, read_at:null, created_at:h(1) },
+  ];
+  let session: Session | null = null;
+  let authCb: (s: Session | null) => void = () => {};
+
+  return {
+    photoUrl: p => p,
+    thumbUrl: p => p,
+    async session() { return session; },
+    onAuth(cb) { authCb = cb; return () => { authCb = () => {}; }; },
+    async signIn() { session = { user: me }; authCb(session); },
+    async signOut() { session = null; authCb(null); },
+    async listListings() {
+      return L.map(l => {
+        const cs = C.filter(c => c.listing_id === l.id);
+        return { ...l, top_offer: Math.max(-1, ...cs.map(c => c.offer ?? -1)), comment_count: cs.length };
+      });
+    },
+    async comments(id) {
+      const l = L.find(x => x.id === id);
+      return C.filter(c => c.listing_id === id).map(c => ({ ...c, contact: (c.user_id === me.id || l?.seller_id === me.id) ? (c.contact || null) : null }));
+    },
+    async addComment(row) { C.push({ id: 'c' + Math.random(), user_id: me.id, created_at: new Date().toISOString(), ...row }); },
+    async deleteComment(id) { C = C.filter(c => c.id !== id); },
+    async notifications() { return [...N].sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+    async markNotificationsRead() { N.forEach(n => { n.read_at = n.read_at || new Date().toISOString(); }); },
+    async savePush() {},
+    async deletePush() {},
+    async upload(_userId, blob) {
+      return new Promise<string>(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+    },
+    async createListing(row) { L.unshift({ id: String(Math.random()), seller_id: me.id, created_at: new Date().toISOString(), status: 'Available', ...row }); },
+    async setStatus(id, status) { L.find(l => l.id === id).status = status; },
+    async updateListing(id, row) { Object.assign(L.find(l => l.id === id), row); },
+    async removePhotos() {},
+    async deleteListing(l) { L = L.filter(x => x.id !== l.id); },
+  };
+}
