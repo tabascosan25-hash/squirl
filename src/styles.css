@@ -81,7 +81,7 @@ h1,h2,h3,h4,p{margin:0}
   .col-filters .filters{flex:1}
   .filters .push{margin-top:auto;padding-top:var(--sq-s3)}
   .col-main{padding:var(--sq-s6) 56px;min-height:calc(100vh - var(--top-h,64px))}
-  .col-detail,.show-shop .col-detail{display:block;position:sticky;top:var(--top-h,64px);height:calc(100vh - var(--top-h,64px) - 52px);overflow:auto;padding:var(--sq-s5);border-left:1px solid var(--sq-line)}
+  .col-detail,.show-shop .col-detail{display:block;position:sticky;top:var(--top-h,64px);height:calc(100vh - var(--top-h,64px) - 52px);overflow:auto;padding:var(--sq-s5)}
   .col-detail-inner{height:auto}
   .show-item .col-main,.show-shop .col-main{display:block}
   .show-item .col-filters,.show-shop .col-filters{display:flex}
@@ -464,3 +464,13 @@ html{overflow-y:scroll}
 .cats button:hover::after,.cats button[aria-current="page"]::after{transform:scaleX(1)}
 @media(max-width:1023px){.cats{padding:0 var(--sq-s4);gap:var(--sq-s4)}}
 @media(max-width:1023px){.top-wrap{position:static}}
+
+.filters-x{margin-left:auto;display:flex}
+@media(min-width:1024px){
+  .show-item .col-detail{border-left:1px solid var(--sq-line)}
+  .col-main>*{max-width:720px;margin-left:auto;margin-right:auto}
+  .shell.no-filters{grid-template-columns:minmax(0,1fr) 400px}
+  .shell.no-filters .col-filters{display:none!important}
+  .page-head{justify-content:flex-start;gap:var(--sq-s4)}
+}
+@media(max-width:1023px){.filters-x{display:none}}

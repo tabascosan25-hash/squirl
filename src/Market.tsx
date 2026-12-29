@@ -10,6 +10,7 @@ import { useListings } from './features/listings/useListings';
 import NotificationBell from './features/notifications/NotificationBell';
 import { disablePush } from './features/notifications/push';
 import { useNotifications } from './features/notifications/useNotifications';
+import Icon from './components/Icon';
 import Cart from './features/cart/Cart';
 import { SavedProvider } from './lib/SavedContext';
 import { useSaved } from './lib/saved';
@@ -41,6 +42,7 @@ export default function Market({ user }: { user: User }) {
   const [listOpen, setListOpen] = useState(false);
   const [windows, setWindows] = useState<ChatWindow[]>([]);
   const [settings, setSettings] = useState(false);
+  const [hideFilters, setHideFilters] = useState(false);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
   const overlayOpen = !!selling || settings || cartOpen;
@@ -138,8 +140,9 @@ export default function Market({ user }: { user: User }) {
           />
         }
       />
-      <div className={'shell ' + mode}>
+      <div className={'shell ' + mode + (hideFilters ? ' no-filters' : '')}>
         <aside className="col-filters" aria-label="Search and filters">
+          <button className="iconbtn bare only-desktop filters-x" aria-label="Hide filters" onClick={() => setHideFilters(true)}><Icon name="close" /></button>
           <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
         </aside>
         <main className="col-main">
@@ -152,6 +155,7 @@ export default function Market({ user }: { user: User }) {
                 <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
               </details>
               <div className="page-head">
+                {hideFilters && <button className="btn outline only-desktop" onClick={() => setHideFilters(false)}>Show filters</button>}
                 <h1>{filters.mine ? 'Your listings' : filters.saved ? 'Saved' : 'Recent listings'}</h1>
               </div>
               {filters.mine && drafts.drafts.length > 0 && (
