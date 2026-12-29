@@ -80,7 +80,7 @@ h1,h2,h3,h4,p{margin:0}
   .col-filters{display:flex;flex-direction:column;position:sticky;top:var(--top-h,64px);height:calc(100vh - var(--top-h,64px));overflow:auto;padding:var(--sq-s6) var(--sq-s5);border-right:1px solid var(--sq-line)}
   .col-filters .filters{flex:1}
   .filters .push{margin-top:auto;padding-top:var(--sq-s3)}
-  .col-main{padding:var(--sq-s6) 56px;min-height:calc(100vh - var(--top-h,64px))}
+  .col-main{padding:var(--sq-s6) var(--sq-s5);min-height:calc(100vh - var(--top-h,64px))}
   .col-detail,.show-shop .col-detail{display:block;position:sticky;top:var(--top-h,64px);height:calc(100vh - var(--top-h,64px) - 52px);overflow:auto;padding:var(--sq-s5)}
   .col-detail-inner{height:auto}
   .show-item .col-main,.show-shop .col-main{display:block}
@@ -427,7 +427,7 @@ button.row:hover,.dock-row:hover{padding-left:6px}
 .d-price{font-size:22px;font-weight:600;margin:4px 0 var(--sq-s3)}
 .shop-link{align-self:flex-start;margin:var(--sq-s3) 0;min-height:44px}
 @media(min-width:1024px){
-  .grid{grid-template-columns:repeat(auto-fill,188px);justify-content:start;gap:var(--sq-s6) var(--sq-s5)}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sq-s5) var(--sq-s3)}
 }
 @media(max-width:1023px){.show-item .col-detail{padding-bottom:88px}}
 
@@ -473,3 +473,9 @@ html{overflow-y:scroll}
   .page-head{justify-content:flex-start;gap:var(--sq-s4)}
 }
 @media(max-width:1023px){.filters-toggle{display:none}}
+
+@media(min-width:1024px){
+  .no-filters .col-filters{border-right:0}
+  .filters-toggle{align-self:flex-start}
+  .shell:not(.no-filters) .filters-toggle{align-self:flex-end;margin:0 -10px var(--sq-s3) 0}
+}

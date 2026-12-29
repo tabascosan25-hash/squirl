@@ -142,7 +142,7 @@ export default function Market({ user }: { user: User }) {
       />
       <div className={'shell ' + mode + (hideFilters ? ' no-filters' : '')}>
         <aside className="col-filters" aria-label="Search and filters">
-          <button className="iconbtn bare only-desktop filters-toggle" aria-label={hideFilters ? 'Show filters' : 'Hide filters'} aria-expanded={!hideFilters} onClick={() => setHideFilters(h => !h)}><Icon name="menu" size={20} /></button>
+          <button className="iconbtn bare only-desktop filters-toggle" aria-label={hideFilters ? 'Show filters' : 'Hide filters'} aria-expanded={!hideFilters} onClick={() => setHideFilters(h => !h)}><Icon name={hideFilters ? 'menu' : 'close'} size={20} /></button>
           <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
         </aside>
         <main className="col-main">
