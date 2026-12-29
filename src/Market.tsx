@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Listing, type User } from './api';
 import Toast, { useToast } from './components/Toast';
-import ChatDock, { type Convo } from './features/chat/ChatDock';
+import ChatDock, { winKey, type ChatWindow, type Convo } from './features/chat/ChatDock';
 import { useChat } from './features/chat/useChat';
 import ItemDetail from './features/item/ItemDetail';
 import { applyFilters, DEFAULT_FILTERS, Grid, type Filters } from './features/listings/Browse';
@@ -32,8 +32,8 @@ export default function Market({ user }: { user: User }) {
   const [cartOpen, setCartOpen] = useState(false);
   const chat = useChat();
   const { load: loadChats } = chat;
-  const [dockOpen, setDockOpen] = useState(false);
-  const [convo, setConvo] = useState<Convo | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const [windows, setWindows] = useState<ChatWindow[]>([]);
   const [settings, setSettings] = useState(false);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
@@ -101,9 +101,9 @@ export default function Market({ user }: { user: User }) {
   const mode = openListing ? 'show-item has-detail' : route.shopId ? 'show-shop' : '';
   const goTab = (t: 'browse' | 'selling') => { patch({ mine: t === 'selling' }); route.close(); };
   const startChat = (listing: Listing, peerId: string, peerName: string) => {
-    setConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
-    setDockOpen(true);
+    openConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
   };
+  const openConvo = (c: Convo) => setWindows(ws => [...ws.filter(w => winKey(w) !== winKey(c)), { ...c, min: false }].slice(-3));
   const tab = filters.mine ? 'selling' : 'browse';
   const post = () => setSelling({ listing: null });
 
@@ -176,11 +176,14 @@ export default function Market({ user }: { user: User }) {
       )}
       {cartOpen && (
         <Cart ids={cart.ids} listings={listings} user={user} onRemove={cart.remove} toast={toast} onClose={() => setCartOpen(false)}
-          onSent={sent => { sent.forEach(cart.remove); void loadChats(); if (cart.ids.every(id => sent.includes(id))) { setCartOpen(false); setDockOpen(true); } }} />
+          onSent={sent => { sent.forEach(cart.remove); void loadChats(); if (cart.ids.every(id => sent.includes(id))) { setCartOpen(false); setListOpen(true); } }} />
       )}
       {settings && <NotifySettings onClose={() => setSettings(false)} toast={toast} />}
-      <ChatDock user={user} threads={chat.threads} unread={chat.unread} open={dockOpen} convo={convo}
-        onOpen={setDockOpen} onConvo={setConvo} onChanged={loadChats} toast={toast} />
+      <ChatDock user={user} threads={chat.threads} unread={chat.unread} listOpen={listOpen} windows={windows}
+        onList={setListOpen} onOpen={openConvo}
+        onMin={k => setWindows(ws => ws.map(w => winKey(w) === k ? { ...w, min: !w.min } : w))}
+        onClose={k => setWindows(ws => ws.filter(w => winKey(w) !== k))}
+        onChanged={loadChats} toast={toast} />
       <Toast message={message} />
     </>
   );

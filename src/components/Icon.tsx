@@ -7,6 +7,7 @@ const PATHS: Record<string, string> = {
   clock: 'M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 4.5V8l2.5 1.5',
   chat: 'M2 3h12v8H7l-3 3v-3H2z',
   tag: 'M2 2h6l6 6-6 6-6-6z',
+  down: 'M8 3v10M4 9l4 4 4-4',
   up: 'M8 13V3M4 7l4-4 4 4',
   box: 'M2.5 5L8 2l5.5 3v6L8 14l-5.5-3zM2.5 5L8 8l5.5-3M8 8v6',
   calendar: 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3',

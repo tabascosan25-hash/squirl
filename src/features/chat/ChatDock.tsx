@@ -4,59 +4,72 @@ import { ago } from '../../lib/format';
 import ChatPanel from './ChatPanel';
 
 export interface Convo { listingId: string; title: string; peerId: string; peerName: string }
+export interface ChatWindow extends Convo { min: boolean }
+export const winKey = (c: Convo) => c.listingId + '|' + c.peerId;
 
 interface Props {
   user: User;
   threads: ChatThread[];
   unread: number;
-  open: boolean;
-  convo: Convo | null;
-  onOpen: (open: boolean) => void;
-  onConvo: (c: Convo | null) => void;
+  listOpen: boolean;
+  windows: ChatWindow[];
+  onList: (open: boolean) => void;
+  onOpen: (c: Convo) => void;
+  onMin: (key: string) => void;
+  onClose: (key: string) => void;
   onChanged: () => void;
   toast: (msg: string) => void;
 }
 
-/** Messages icon at the bottom right that opens a docked box: conversation list, then one conversation. */
-export default function ChatDock({ user, threads, unread, open, convo, onOpen, onConvo, onChanged, toast }: Props) {
-  if (!open) {
-    return (
-      <button className="dock-fab" aria-label={unread ? `Messages, ${unread} unread` : 'Messages'} onClick={() => onOpen(true)}>
-        <Icon name="chat" size={22} />
-        {unread > 0 && <span className="badgecount">{unread > 9 ? '9+' : unread}</span>}
-      </button>
-    );
-  }
+/** Bottom-right messaging list, with one popup window per conversation beside it. Windows can be minimised to their bar. */
+export default function ChatDock({ user, threads, unread, listOpen, windows, onList, onOpen, onMin, onClose, onChanged, toast }: Props) {
+  const front = windows.length ? winKey(windows[windows.length - 1]) : '';
   return (
-    <section className="dock-box" aria-label="Messages">
-      <header className="dock-head">
-        {convo && <button className="iconbtn bare" aria-label="Back to messages" onClick={() => onConvo(null)}><Icon name="back" /></button>}
-        <div className="dock-title">
-          <h2>{convo ? convo.peerName : 'Messages'}</h2>
-          {convo && <span>{convo.title}</span>}
-        </div>
-        <button className="iconbtn bare" aria-label="Close messages" onClick={() => onOpen(false)}><Icon name="close" /></button>
-      </header>
-      {convo ? (
-        <ChatPanel key={convo.listingId + convo.peerId} listingId={convo.listingId} user={user} peer={{ id: convo.peerId, name: convo.peerName }} onChanged={onChanged} toast={toast} />
-      ) : threads.length === 0 ? (
-        <p className="dock-empty">No messages yet.</p>
-      ) : (
-        <div className="dock-list">
-          {threads.map(t => (
-            <button key={t.listing_id + '|' + t.other_id} className="dock-row"
-              onClick={() => onConvo({ listingId: String(t.listing_id), title: t.listing_title, peerId: t.other_id, peerName: t.other_name })}>
-              <span className="avatar sm" aria-hidden="true">{t.other_name.slice(0, 1).toUpperCase()}</span>
-              <span className="grow">
-                <b style={{ fontWeight: t.unread ? 600 : 500 }}>{t.other_name}</b>
-                <span className="m clamp">{t.listing_title}: {t.last_body}</span>
-              </span>
-              <span className="m">{ago(t.last_at)}</span>
-              {t.unread > 0 && <span className="tag solid">{t.unread}</span>}
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
+    <div className={'msgr' + (windows.some(w => !w.min) ? ' has-win' : '')}>
+      <div className="chat-wins">
+        {[...windows].reverse().map(w => {
+          const key = winKey(w);
+          return (
+            <section key={key} className={'chat-win' + (w.min ? ' min' : '') + (key === front ? ' front' : '')} aria-label={`Chat with ${w.peerName}`}>
+              <header className="win-bar">
+                <button className="win-title" aria-expanded={!w.min} onClick={() => onMin(key)}>
+                  <span className="avatar sm" aria-hidden="true">{w.peerName.slice(0, 1).toUpperCase()}</span>
+                  <span className="dock-title"><h2>{w.peerName}</h2><span>{w.title}</span></span>
+                </button>
+                <button className="iconbtn bare" aria-label={w.min ? 'Expand chat' : 'Minimize chat'} onClick={() => onMin(key)}><Icon name={w.min ? 'up' : 'down'} /></button>
+                <button className="iconbtn bare" aria-label="Close chat" onClick={() => onClose(key)}><Icon name="close" /></button>
+              </header>
+              {!w.min && <ChatPanel listingId={w.listingId} user={user} peer={{ id: w.peerId, name: w.peerName }} onChanged={onChanged} toast={toast} />}
+            </section>
+          );
+        })}
+      </div>
+      <section className={'msgr-list' + (listOpen ? ' open' : '')} aria-label="Messaging">
+        <button className="msgr-bar" aria-expanded={listOpen} aria-label={unread ? `Messaging, ${unread} unread` : 'Messaging'} onClick={() => onList(!listOpen)}>
+          <Icon name="chat" size={20} />
+          <span className="msgr-name">Messaging</span>
+          {unread > 0 && <span className="badgecount">{unread > 9 ? '9+' : unread}</span>}
+          <Icon name={listOpen ? 'down' : 'up'} />
+        </button>
+        {listOpen && (threads.length === 0 ? (
+          <p className="dock-empty">No messages yet.</p>
+        ) : (
+          <div className="dock-list">
+            {threads.map(t => (
+              <button key={t.listing_id + '|' + t.other_id} className="dock-row"
+                onClick={() => onOpen({ listingId: String(t.listing_id), title: t.listing_title, peerId: t.other_id, peerName: t.other_name })}>
+                <span className="avatar sm" aria-hidden="true">{t.other_name.slice(0, 1).toUpperCase()}</span>
+                <span className="grow">
+                  <b style={{ fontWeight: t.unread ? 600 : 500 }}>{t.other_name}</b>
+                  <span className="m clamp">{t.listing_title}: {t.last_body}</span>
+                </span>
+                <span className="m">{ago(t.last_at)}</span>
+                {t.unread > 0 && <span className="tag solid">{t.unread}</span>}
+              </button>
+            ))}
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }
