@@ -1,7 +1,9 @@
-# Netlify decodes the app icons (stored as text so they can be edited on GitHub) before publishing.
 [build]
-  publish = "."
-  command = "mkdir -p icons && for s in 180 192 512; do base64 -d icons-src/icon-$s.b64 > icons/icon-$s.png; done"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/sw.js"

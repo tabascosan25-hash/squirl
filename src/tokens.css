@@ -1,0 +1,15 @@
+:root{
+  --sq-font:'Urbanist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sq-ink:#432f2e;
+  --sq-ink-2:#5c4947;
+  --sq-mute:#7a6663;
+  --sq-paper:#ffffff;
+  --sq-tile:#fdf7dd;
+  --sq-butter:#feefb8;
+  --sq-blue:#c4dae8;
+  --sq-line:#d9cfbd;
+  --sq-ok:#2f6b57;
+  --sq-err:#a63d4a;
+  --sq-radius:0;
+  --sq-s1:4px;--sq-s2:8px;--sq-s3:12px;--sq-s4:16px;--sq-s5:24px;--sq-s6:32px;--sq-s7:48px;--sq-s8:64px;
+}
