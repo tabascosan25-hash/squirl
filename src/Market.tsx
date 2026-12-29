@@ -142,7 +142,7 @@ export default function Market({ user }: { user: User }) {
       />
       <div className={'shell ' + mode + (hideFilters ? ' no-filters' : '')}>
         <aside className="col-filters" aria-label="Search and filters">
-          <button className="iconbtn bare only-desktop filters-x" aria-label="Hide filters" onClick={() => setHideFilters(true)}><Icon name="close" /></button>
+          <button className="iconbtn bare only-desktop filters-toggle" aria-label={hideFilters ? 'Show filters' : 'Hide filters'} aria-expanded={!hideFilters} onClick={() => setHideFilters(h => !h)}><Icon name="menu" size={20} /></button>
           <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
         </aside>
         <main className="col-main">
@@ -155,7 +155,6 @@ export default function Market({ user }: { user: User }) {
                 <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
               </details>
               <div className="page-head">
-                {hideFilters && <button className="btn outline only-desktop" onClick={() => setHideFilters(false)}>Show filters</button>}
                 <h1>{filters.mine ? 'Your listings' : filters.saved ? 'Saved' : 'Recent listings'}</h1>
               </div>
               {filters.mine && drafts.drafts.length > 0 && (
