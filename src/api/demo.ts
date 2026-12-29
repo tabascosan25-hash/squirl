@@ -14,6 +14,7 @@ export function createDemoApi(): Api {
     { id:'4', seller_id:'u4', seller_name:'Ava R', title:'Econ 101 textbook (Mankiw)', price:0, obo:false, category:'Textbooks & School Supplies', condition:'Fair', description:'Some highlighting. Free!', contact:'', photos:[svg('x','#f7f0d9')], status:'Available', created_at:h(50), offer_deadline:hf(300) },
     { id:'5', seller_id:'u5', seller_name:'Sam P', title:'Acoustic guitar', price:60, obo:true, category:'Sports & Music', condition:'Good', description:'Yamaha, new strings.', contact:'@samplays', photos:[svg('x','#f7e0d9')], status:'Sold', created_at:h(90) },
     { id:'6', seller_id:'u2', seller_name:'Maya Chen', title:'Desk lamp', price:8, obo:false, category:'Room Decor', condition:'Like new', description:'', contact:'', photos:[], status:'Available', created_at:h(120), offer_deadline:hf(200) },
+    { id:'7', seller_id:'u3', seller_name:'Jordan Lee', title:'Straight-leg jeans', price:18, obo:true, category:'Clothing & Accessories', condition:'Good', description:'Light wash, no tears.', contact:'', photos:[], status:'Available', created_at:h(8), offer_deadline:hf(90), details:{ gender:'Unisex', type:['Jeans'], brand:'Levi\'s', size:'30x32', width:'16', length:'32', style:['Casual','Vintage'] } },
   ];
   let C: any[] = [
     { id:'c1', listing_id:'1', user_id:'u3', user_name:'Jordan Lee', body:'Would you take $30?', offer:30, created_at:h(1.5) },

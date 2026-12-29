@@ -17,7 +17,6 @@ import Shop from './features/shop/Shop';
 import Header from './Header';
 import { useCart } from './lib/cart';
 import { useItemRoute } from './lib/useItemRoute';
-import { readViewed, rememberViewed } from './lib/viewed';
 
 /** Everything a signed-in person sees. */
 export default function Market({ user }: { user: User }) {
@@ -36,7 +35,6 @@ export default function Market({ user }: { user: User }) {
   const [dockOpen, setDockOpen] = useState(false);
   const [convo, setConvo] = useState<Convo | null>(null);
   const [settings, setSettings] = useState(false);
-  const [viewedIds, setViewedIds] = useState(readViewed);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
   const overlayOpen = !!selling || settings || cartOpen;
@@ -46,7 +44,6 @@ export default function Market({ user }: { user: User }) {
   const { load: loadNotifications } = notifications;
 
   useEffect(() => { void refresh(); }, [refresh]);
-  useEffect(() => { if (openId) setViewedIds(rememberViewed(openId)); }, [openId]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -101,7 +98,7 @@ export default function Market({ user }: { user: User }) {
     await api.signOut();
   }
 
-  const mode = openListing ? 'show-item' : route.shopId ? 'show-shop' : '';
+  const mode = openListing ? 'show-item has-detail' : route.shopId ? 'show-shop' : '';
   const goTab = (t: 'browse' | 'selling') => { patch({ mine: t === 'selling' }); route.close(); };
   const startChat = (listing: Listing, peerId: string, peerName: string) => {
     setConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
@@ -162,18 +159,15 @@ export default function Market({ user }: { user: User }) {
                 onCart={id => { cart.add(id); toast('Added to cart'); }}
                 onChat={(id, name) => startChat(openListing, id, name)}
                 listing={openListing}
-                listings={listings}
-                viewedIds={viewedIds}
                 user={user}
                 onBack={route.close}
                 onEdit={() => setSelling({ listing: openListing })}
                 onDeleted={async () => { route.close(); await refresh(); }}
-                onOpen={route.open}
                 onShop={route.openShop}
                 refresh={refresh}
                 toast={toast}
               />
-            ) : <p className="help" style={{ fontSize: 15, lineHeight: '24px', color: 'var(--sq-ink-2)' }}>Select an item.</p>}
+            ) : null}
           </div>
         </section>
       </div>

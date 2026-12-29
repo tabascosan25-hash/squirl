@@ -22,3 +22,7 @@ Delivery is not built. Something on the server has to react to each new `chat_me
 - send a text to `phone` if `sms` is on (needs an SMS provider; phone numbers should be verified before use).
 
 Keep provider keys in server secrets, never in this repo.
+
+## Item details
+
+`supabase/item-details.sql` adds an optional `details` json column on `listings` (width, length, and for clothing: gender, type, brand, size, style). Run it before sellers save details. Until then the app leaves `details` out of what it sends.

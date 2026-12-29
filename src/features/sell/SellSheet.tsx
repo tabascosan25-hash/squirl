@@ -1,10 +1,11 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { api, type Listing, type ListingInput, type User } from '../../api';
+import { api, type ItemDetails, type Listing, type ListingInput, type User } from '../../api';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { defaultDeadline, toLocalInput } from '../../lib/deadline';
 import { userName } from '../../lib/user';
 import { CATEGORIES } from '../listings/categories';
+import { CLOTHING, CLOTHING_TYPES, GENDERS, STYLES, cleanDetails } from '../listings/details';
 import { shrink, type Picked } from './photos';
 
 interface Props {
@@ -31,6 +32,10 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
   const [initialPhotos] = useState<Picked[]>(() =>
     (listing?.photos ?? []).map(path => ({ path, url: api.thumbUrl(path), full: api.photoUrl(path) })));
   const [form, setForm] = useState(initial);
+  const [initialDetails] = useState<ItemDetails>(() => listing?.details ?? {});
+  const [details, setDetails] = useState<ItemDetails>(initialDetails);
+  const setD = (patch: Partial<ItemDetails>) => setDetails(d => ({ ...d, ...patch }));
+  const toggle = (key: 'type' | 'style', v: string) => setD({ [key]: (details[key] ?? []).includes(v) ? (details[key] ?? []).filter(x => x !== v) : [...(details[key] ?? []), v] });
   const [picked, setPicked] = useState(initialPhotos);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
@@ -45,7 +50,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
   });
 
   function requestClose() {
-    const dirty = JSON.stringify(form) !== JSON.stringify(initial) || picked.length !== initialPhotos.length || picked.some((p, i) => p !== initialPhotos[i]);
+    const dirty = JSON.stringify(form) !== JSON.stringify(initial) || JSON.stringify(details) !== JSON.stringify(initialDetails) || picked.length !== initialPhotos.length || picked.some((p, i) => p !== initialPhotos[i]);
     if (!dirty || confirm('Discard what you typed?')) onClose();
   }
   closeRef.current = requestClose;
@@ -84,6 +89,9 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
         title, price: form.price === '' ? null : Number(form.price), obo: true, offer_deadline: deadline.toISOString(),
         category: form.category, condition: form.condition, description: form.description.trim(), contact: form.contact.trim(), photos,
       };
+      const clean = cleanDetails(form.category === CLOTHING ? details : { width: details.width, length: details.length });
+      if (clean) row.details = clean;
+      else if (listing?.details) row.details = {};
       if (listing) {
         await api.updateListing(listing.id, row);
         try { await api.removePhotos((listing.photos ?? []).filter(p => !photos.includes(p))); } catch {}
@@ -133,6 +141,28 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
 </div>
+        <div className="two">
+          <div className="field"><label htmlFor="fW">Width (in)</label><input type="text" id="fW" inputMode="decimal" maxLength={8} value={details.width ?? ''} onChange={e => setD({ width: e.target.value })} /></div>
+          <div className="field"><label htmlFor="fL">Length (in)</label><input type="text" id="fL" inputMode="decimal" maxLength={8} value={details.length ?? ''} onChange={e => setD({ length: e.target.value })} /></div>
+        </div>
+        {form.category === CLOTHING && (
+          <>
+            <fieldset className="field checks"><legend>For</legend>
+              {GENDERS.map(g => <label key={g} className="check"><input type="radio" name="gender" checked={details.gender === g} onChange={() => setD({ gender: g })} /> {g}</label>)}
+            </fieldset>
+            <fieldset className="field checks"><legend>Type</legend>
+              {CLOTHING_TYPES.map(t => <label key={t} className="check"><input type="checkbox" checked={!!details.type?.includes(t)} onChange={() => toggle('type', t)} /> {t}</label>)}
+            </fieldset>
+            <div className="field"><label htmlFor="fBrand">Brand</label><input type="text" id="fBrand" maxLength={60} value={details.brand ?? ''} onChange={e => setD({ brand: e.target.value })} /></div>
+            <div className="two">
+              <div className="field"><label htmlFor="fSize">Size</label><input type="text" id="fSize" maxLength={20} placeholder="M, 8, 30x32" disabled={!!details.one_size} value={details.one_size ? '' : details.size ?? ''} onChange={e => setD({ size: e.target.value })} /></div>
+              <label className="check" style={{ alignSelf: 'end', minHeight: 44 }}><input type="checkbox" checked={!!details.one_size} onChange={e => setD({ one_size: e.target.checked })} /> One size</label>
+            </div>
+            <fieldset className="field checks"><legend>Style</legend>
+              {STYLES.map(t => <label key={t} className="check"><input type="checkbox" checked={!!details.style?.includes(t)} onChange={() => toggle('style', t)} /> {t}</label>)}
+            </fieldset>
+          </>
+        )}
         <div className="field"><label htmlFor="fDesc">Description</label><textarea id="fDesc" maxLength={1500} {...bind('description')} /></div>
         <div className="field"><label htmlFor="fContact">Contact</label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
         {error && <div className="err">{error}</div>}

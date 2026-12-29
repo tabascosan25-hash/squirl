@@ -7,6 +7,18 @@ export interface User {
 }
 export interface Session { user: User }
 
+/** Optional extra facts about an item. Stored in the `details` json column (see supabase/item-details.sql). */
+export interface ItemDetails {
+  width?: string;
+  length?: string;
+  gender?: string;
+  type?: string[];
+  brand?: string;
+  size?: string;
+  one_size?: boolean;
+  style?: string[];
+}
+
 export interface ListingInput {
   title: string;
   price: number | null;
@@ -17,6 +29,8 @@ export interface ListingInput {
   description: string;
   contact: string;
   photos: string[];
+  /** Left out when empty so databases without the column keep working. */
+  details?: ItemDetails;
 }
 
 export interface Listing extends Omit<ListingInput, 'offer_deadline' | 'photos'> {
