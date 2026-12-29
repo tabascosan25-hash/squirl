@@ -28,10 +28,12 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
         <nav className="nav" aria-label="Main">
           <button aria-current={tab === 'browse' ? 'page' : undefined} onClick={() => onTab('browse')}>Browse</button>
           <button aria-current={tab === 'saved' ? 'page' : undefined} onClick={() => onTab('saved')}>Saved</button>
-          <button aria-current={tab === 'selling' ? 'page' : undefined} onClick={() => onTab('selling')}>Selling</button>
         </nav>
       </div>
       <div className="top-r">
+        <nav className="nav" aria-label="Seller">
+          <button aria-current={tab === 'selling' ? 'page' : undefined} onClick={() => onTab('selling')}>Selling</button>
+        </nav>
         {bell}
         <button className="iconbtn" aria-label={cartCount ? `Bag, ${cartCount} items` : 'Bag'} onClick={onCart}>
           <Icon name="cart" />{cartCount > 0 && <span className="badgecount">{cartCount}</span>}

@@ -77,13 +77,12 @@ h1,h2,h3,h4,p{margin:0}
 .filters .push{display:flex;flex-direction:column;gap:var(--sq-s5)}
 @media(min-width:1024px){
   .shell{display:grid;grid-template-columns:264px minmax(0,1fr) 400px;gap:0;max-width:none;margin:0;padding:0;min-height:calc(100vh - 64px);align-items:start}
-  .col-filters{display:flex;flex-direction:column;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:var(--sq-s6) var(--sq-s5);background:var(--sq-tile)}
+  .col-filters{display:flex;flex-direction:column;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:var(--sq-s6) var(--sq-s5);border-right:1px solid var(--sq-line)}
   .col-filters .filters{flex:1}
   .filters .push{margin-top:auto;padding-top:var(--sq-s3)}
   .col-main{padding:var(--sq-s6) 56px;min-height:calc(100vh - 64px)}
-  .col-detail,.show-shop .col-detail{display:block;position:sticky;top:64px;height:calc(100vh - 64px - 52px);overflow:auto;padding:var(--sq-s5);background:var(--sq-tile)}
+  .col-detail,.show-shop .col-detail{display:block;position:sticky;top:64px;height:calc(100vh - 64px - 52px);overflow:auto;padding:var(--sq-s5);border-left:1px solid var(--sq-line)}
   .col-detail-inner{height:auto}
-  .col-detail .gallery img,.col-detail .gallery .thumb{background:var(--sq-paper);border-color:transparent}
   .show-item .col-main,.show-shop .col-main{display:block}
   .show-item .col-filters,.show-shop .col-filters{display:flex}
   .mobile-filters{display:none}
@@ -389,12 +388,6 @@ button.row:hover,.dock-row:hover{padding-left:6px}
 .checks{border:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--sq-s4)}
 .checks legend{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sq-mute);padding:0;margin-bottom:var(--sq-s1)}
 .checks .check{min-width:0}
-.col-detail .tag,.col-filters .tag{background:var(--sq-paper)}
-.col-detail .tag.hl{background:var(--sq-butter)}
-.col-detail .tag.solid{background:var(--sq-ink)}
-.col-detail .btn.outline,.col-detail .btn.quiet{background:var(--sq-paper)}
-.col-detail .btn.outline:hover,.col-detail .btn.quiet:hover{background:var(--sq-butter)}
-.col-detail .iconbtn.bare:hover{background:var(--sq-paper)}
 .field.checks .check,.field .check{display:inline-flex;align-items:center;gap:var(--sq-s2);min-height:44px;margin:0;font-size:14px;letter-spacing:0;text-transform:none;color:var(--sq-ink)}
 .field .check input{width:20px;height:20px;margin:0;padding:0;flex:none}
 

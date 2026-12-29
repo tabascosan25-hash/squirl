@@ -144,7 +144,7 @@ export default function ItemDetail({ listing: l, listings, onChat, inCart, onCar
       {deadline && (
         <div className={left ? 'notice' : 'notice past'}>
           {left
-            ? <><span><Icon name="clock" /> Best offers by <b>{fmtDeadline(deadline)}</b></span><span className="m">{left} left</span></>
+            ? <><span>Best offers by <b>{fmtDeadline(deadline)}</b></span><span className="m">{left} left</span></>
             : <span>Deadline passed ({fmtDeadline(deadline)}).</span>}
         </div>
       )}

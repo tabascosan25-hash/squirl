@@ -22,7 +22,7 @@ export function applyFilters(listings: Listing[], f: Filters, userId: string, sa
     (f.showSold || f.mine || l.status !== 'Sold') &&
     (f.cat === 'All' || l.category === f.cat) &&
     (f.cond === 'Any' || l.condition === f.cond) &&
-    (!f.mine || l.seller_id === userId) &&
+    (f.mine ? l.seller_id === userId : l.seller_id !== userId) &&
     (!f.saved || savedIds.includes(String(l.id))) &&
     (l.price == null ? f.minP === 0 : Number(l.price) >= f.minP && (f.maxP == null || Number(l.price) <= f.maxP)) &&
     (!query || (l.title + ' ' + l.description + ' ' + l.category).toLowerCase().includes(query)));
