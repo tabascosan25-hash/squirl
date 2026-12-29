@@ -468,7 +468,7 @@ html{overflow-y:scroll}
 .filters-x{margin-left:auto;display:flex}
 @media(min-width:1024px){
   .show-item .col-detail{border-left:1px solid var(--sq-line)}
-  .col-main>*{max-width:720px;margin-left:auto;margin-right:auto}
+  .col-main>*{max-width:960px;margin-left:auto;margin-right:auto}
   .shell.no-filters{grid-template-columns:minmax(0,1fr) 400px}
   .shell.no-filters .col-filters{display:none!important}
   .page-head{justify-content:flex-start;gap:var(--sq-s4)}
