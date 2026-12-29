@@ -1,7 +1,9 @@
 import { api, type Listing } from '../../api';
 import Icon from '../../components/Icon';
 import { timeLeft } from '../../lib/deadline';
-import { ago, money } from '../../lib/format';
+import { money } from '../../lib/format';
+import { sizeLabel } from './details';
+import Price from './SalePrice';
 import { priceLabel } from './price';
 
 interface Props { listing: Listing; selected?: boolean; onOpen: (id: string) => void }
@@ -29,9 +31,9 @@ export default function Card({ listing: l, selected, onOpen }: Props) {
           {deadline && (left == null ? <span className="tag">Seller choosing</span> : soon && <span className="tag">{left} left</span>)}
         </div>
       </div>
+      <span className="s"><span>{l.details?.brand}</span><span>{sizeLabel(l.details)}</span></span>
       <span className="t">{l.title}</span>
-      <b className="pr">{priceLabel(l)}</b>
-      <span className="s">{l.seller_name} · {ago(l.created_at)}</span>
+      <b className="pr"><Price l={l} /></b>
     </button>
   );
 }

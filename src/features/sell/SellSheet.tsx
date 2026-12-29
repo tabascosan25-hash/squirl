@@ -89,7 +89,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
         title, price: form.price === '' ? null : Number(form.price), obo: true, offer_deadline: deadline.toISOString(),
         category: form.category, condition: form.condition, description: form.description.trim(), contact: form.contact.trim(), photos,
       };
-      const clean = cleanDetails(form.category === CLOTHING ? details : { width: details.width, length: details.length });
+      const clean = cleanDetails(form.category === CLOTHING ? details : { width: details.width, length: details.length, brand: details.brand, was_price: details.was_price });
       if (clean) row.details = clean;
       else if (listing?.details) row.details = {};
       if (listing) {
@@ -141,6 +141,10 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
             {CATEGORIES.map(c => <option key={c}>{c}</option>)}
           </select>
 </div>
+        <div className="two">
+          <div className="field"><label htmlFor="fWas">Original price ($)</label><input type="number" id="fWas" min="0" step="1" inputMode="decimal" placeholder="If reduced" value={details.was_price ?? ''} onChange={e => setD({ was_price: e.target.value })} /></div>
+          {form.category !== CLOTHING && <div className="field"><label htmlFor="fBrand2">Brand</label><input type="text" id="fBrand2" maxLength={60} value={details.brand ?? ''} onChange={e => setD({ brand: e.target.value })} /></div>}
+        </div>
         <div className="two">
           <div className="field"><label htmlFor="fW">Width (in)</label><input type="text" id="fW" inputMode="decimal" maxLength={8} value={details.width ?? ''} onChange={e => setD({ width: e.target.value })} /></div>
           <div className="field"><label htmlFor="fL">Length (in)</label><input type="text" id="fL" inputMode="decimal" maxLength={8} value={details.length ?? ''} onChange={e => setD({ length: e.target.value })} /></div>

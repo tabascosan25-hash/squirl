@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Comment, type Listing, type Status, type User } from '../../api';
-import Avatar from '../../components/Avatar';
 import Icon from '../../components/Icon';
 import { fmtDeadline, timeLeft } from '../../lib/deadline';
 import { ago, money } from '../../lib/format';
-import { detailRows } from '../listings/details';
-import { priceLabel } from '../listings/price';
+import { detailRows, sizeLabel } from '../listings/details';
+import Price from '../listings/SalePrice';
 import Composer from './Composer';
 import Gallery from './Gallery';
 
@@ -78,7 +77,9 @@ export default function ItemDetail({ listing: l, onChat, inCart, onCart, user, o
         <button className="back only-mobile" onClick={onBack}><Icon name="back" /> Back to browse</button>
         <button className="iconbtn bare only-desktop" aria-label="Close preview" onClick={onBack}><Icon name="close" /></button>
       </div>
-      <div className="d-head"><h2>{l.title}</h2><span className="p">{priceLabel(l)}</span></div>
+      {(l.details?.brand || sizeLabel(l.details)) && <div className="d-meta"><span>{l.details?.brand}</span><span>{sizeLabel(l.details)}</span></div>}
+      <div className="d-head"><h2>{l.title}</h2></div>
+      <p className="d-price"><Price l={l} /></p>
 
       {mine && (
         <div className="owner">
@@ -132,11 +133,7 @@ export default function ItemDetail({ listing: l, onChat, inCart, onCart, user, o
       </div>
 
       {!mine && (
-        <div className="seller-card">
-          <Avatar name={l.seller_name} solid />
-          <div className="who"><b>{l.seller_name}</b></div>
-          <button className="link" aria-label={`View ${l.seller_name}'s shop`} onClick={() => onShop(l.seller_id)}>View shop</button>
-        </div>
+        <button className="link shop-link" onClick={() => onShop(l.seller_id)}>View shop</button>
       )}
 
       {!mine && l.status === 'Available' && (

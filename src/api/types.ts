@@ -16,6 +16,8 @@ export interface ItemDetails {
   brand?: string;
   size?: string;
   one_size?: boolean;
+  /** Earlier, higher price. Shown struck through next to the current one. */
+  was_price?: string;
   style?: string[];
 }
 
