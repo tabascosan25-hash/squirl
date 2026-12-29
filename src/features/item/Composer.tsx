@@ -9,11 +9,10 @@ interface Props {
   user: User;
   onSent: () => Promise<void>;
   toast: (msg: string) => void;
-  onChat: () => void;
 }
 
 /** Buyers get an offer box and a message box; the seller gets a reply box. Everything goes through api.addComment. */
-export default function Composer({ listing, user, onSent, toast, onChat }: Props) {
+export default function Composer({ listing, user, onSent, toast }: Props) {
   const mine = listing.seller_id === user.id;
   const asking = listing.price == null ? null : Number(listing.price);
   const [offerText, setOfferText] = useState('');
@@ -72,7 +71,6 @@ export default function Composer({ listing, user, onSent, toast, onChat }: Props
         <input id="note" className="input" type="text" maxLength={200} value={note} onChange={e => setNote(e.target.value)} />
         <button className="btn offer form" type="submit" disabled={sending}>Send offer</button>
       </form>
-      <button className="btn outline form" onClick={onChat}>Message {listing.seller_name}</button>
     </div>
   );
 }

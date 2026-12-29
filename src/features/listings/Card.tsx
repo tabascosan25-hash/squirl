@@ -2,6 +2,7 @@ import { api, type Listing } from '../../api';
 import Icon from '../../components/Icon';
 import { timeLeft } from '../../lib/deadline';
 import { money } from '../../lib/format';
+import { useSavedItems } from '../../lib/SavedContext';
 import { sizeLabel } from './details';
 import Price from './SalePrice';
 import { priceLabel } from './price';
@@ -14,9 +15,12 @@ export default function Card({ listing: l, selected, onOpen }: Props) {
   const left = deadline ? timeLeft(deadline) : null;
   const soon = deadline && new Date(deadline).getTime() - Date.now() < 3 * 864e5;
   const cover = l.photos?.[0];
+  const { ids, toggle } = useSavedItems();
+  const hearted = ids.includes(String(l.id));
 
   return (
-    <button className="card" aria-current={selected ? 'true' : undefined} aria-label={`${l.title}, ${priceLabel(l)}`} onClick={() => onOpen(l.id)}>
+    <div className="card" aria-current={selected ? 'true' : undefined}>
+    <button className="card-main" aria-label={`${l.title}, ${priceLabel(l)}`} onClick={() => onOpen(l.id)}>
       <div className="thumb">
         {cover ? (
           <img key={cover} loading="lazy" decoding="async" alt="" src={api.thumbUrl(cover)}
@@ -35,5 +39,7 @@ export default function Card({ listing: l, selected, onOpen }: Props) {
       <span className="t">{l.title}</span>
       <b className="pr"><Price l={l} /></b>
     </button>
+    <button className={'heart' + (hearted ? ' on' : '')} aria-pressed={hearted} aria-label={hearted ? 'Remove from saved' : 'Save item'} onClick={() => toggle(String(l.id))}><Icon name="heart" /></button>
+    </div>
   );
 }

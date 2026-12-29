@@ -6,10 +6,10 @@ import { userName } from './lib/user';
 
 interface Props {
   user: User;
-  tab: 'browse' | 'selling';
+  tab: 'browse' | 'selling' | 'saved';
   menuOpen: boolean;
   onHome: () => void;
-  onTab: (tab: 'browse' | 'selling') => void;
+  onTab: (tab: 'browse' | 'selling' | 'saved') => void;
   onSettings: () => void;
   onToggleMenu: () => void;
   onSignOut: () => void;
@@ -27,12 +27,13 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
         <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>squirl</a>
         <nav className="nav" aria-label="Main">
           <button aria-current={tab === 'browse' ? 'page' : undefined} onClick={() => onTab('browse')}>Browse</button>
+          <button aria-current={tab === 'saved' ? 'page' : undefined} onClick={() => onTab('saved')}>Saved</button>
           <button aria-current={tab === 'selling' ? 'page' : undefined} onClick={() => onTab('selling')}>Selling</button>
         </nav>
       </div>
       <div className="top-r">
         {bell}
-        <button className="iconbtn" aria-label={cartCount ? `Cart, ${cartCount} items` : 'Cart'} onClick={onCart}>
+        <button className="iconbtn" aria-label={cartCount ? `Bag, ${cartCount} items` : 'Bag'} onClick={onCart}>
           <Icon name="cart" />{cartCount > 0 && <span className="badgecount">{cartCount}</span>}
         </button>
         <button className="btn" onClick={onPost}><Icon name="plus" /> Post an item</button>
@@ -43,7 +44,7 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
       {menuOpen && (
         <div className="menu">
           <div>{user.email}</div>
-          <button onClick={onSettings}>Notification settings</button>
+          <button onClick={onSettings}>Settings</button>
           <button onClick={onSignOut}>Sign out</button>
         </div>
       )}

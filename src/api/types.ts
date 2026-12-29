@@ -18,6 +18,7 @@ export interface ItemDetails {
   one_size?: boolean;
   /** Earlier, higher price. Shown struck through next to the current one. */
   was_price?: string;
+  color?: string;
   style?: string[];
 }
 

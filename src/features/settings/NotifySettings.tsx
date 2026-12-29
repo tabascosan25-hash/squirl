@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type NotifyPrefs } from '../../api';
 import Sheet from '../../components/Sheet';
+import { setUnit, useUnit } from '../../lib/units';
 
 interface Props { onClose: () => void; toast: (msg: string) => void }
 
 /** Choose how to hear about new chat messages and offers. Delivery runs on the server. */
 export default function NotifySettings({ onClose, toast }: Props) {
+  const unit = useUnit();
   const [p, setP] = useState<NotifyPrefs | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,9 +27,14 @@ export default function NotifySettings({ onClose, toast }: Props) {
 
   const set = (patch: Partial<NotifyPrefs>) => setP(v => (v ? { ...v, ...patch } : v));
   return (
-    <Sheet title="Notification settings" headId="notifyHead" onClose={onClose}>
+    <Sheet title="Settings" headId="notifyHead" onClose={onClose}>
       {!p ? <p className="help">Loading</p> : (
         <form noValidate onSubmit={save}>
+          <fieldset className="field checks"><legend>Units</legend>
+            <label className="check"><input type="radio" name="unit" checked={unit === 'in'} onChange={() => setUnit('in')} /> Inches</label>
+            <label className="check"><input type="radio" name="unit" checked={unit === 'cm'} onChange={() => setUnit('cm')} /> Centimeters</label>
+          </fieldset>
+          <p className="eyebrow" style={{ marginTop: 16 }}>Notify me</p>
           <label className="check"><input type="checkbox" checked disabled /> In the app</label>
           <label className="check"><input type="checkbox" checked={p.push} onChange={e => set({ push: e.target.checked })} /> Push alert</label>
           <label className="check"><input type="checkbox" checked={p.email} onChange={e => set({ email: e.target.checked })} /> Email</label>

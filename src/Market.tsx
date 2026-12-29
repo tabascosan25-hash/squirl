@@ -11,6 +11,10 @@ import NotificationBell from './features/notifications/NotificationBell';
 import { disablePush } from './features/notifications/push';
 import { useNotifications } from './features/notifications/useNotifications';
 import Cart from './features/cart/Cart';
+import { SavedProvider } from './lib/SavedContext';
+import { useSaved } from './lib/saved';
+import { useDrafts, type Draft } from './lib/drafts';
+import { ago } from './lib/format';
 import SellSheet from './features/sell/SellSheet';
 import NotifySettings from './features/settings/NotifySettings';
 import Shop from './features/shop/Shop';
@@ -26,7 +30,9 @@ export default function Market({ user }: { user: User }) {
   const route = useItemRoute();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [panel, setPanel] = useState<'menu' | 'notifications' | null>(null);
-  const [selling, setSelling] = useState<{ listing: Listing | null } | null>(null);
+  const [selling, setSelling] = useState<{ listing: Listing | null; template?: Listing; draft?: Draft } | null>(null);
+  const saved = useSaved();
+  const drafts = useDrafts();
   const closeSell = useRef<(() => void) | null>(null);
   const cart = useCart();
   const [cartOpen, setCartOpen] = useState(false);
@@ -39,7 +45,7 @@ export default function Market({ user }: { user: User }) {
   const openListing = listings.find(l => String(l.id) === route.itemId);
   const overlayOpen = !!selling || settings || cartOpen;
   const openId = openListing ? String(openListing.id) : null;
-  const shown = applyFilters(listings, filters, user.id);
+  const shown = applyFilters(listings, filters, user.id, saved.ids);
   const patch = useCallback((p: Partial<Filters>) => setFilters(f => ({ ...f, ...p })), []);
   const { load: loadNotifications } = notifications;
 
@@ -82,11 +88,11 @@ export default function Market({ user }: { user: User }) {
     setSelling(null);
   }
 
-  async function saved(isNew: boolean) {
+  async function afterSave(isNew: boolean) {
     setSelling(null);
     if (isNew) {
       route.close();
-      patch({ cat: 'All', mine: false });
+      patch({ cat: 'All', mine: false, saved: false });
     }
     await refresh();
     toast(isNew ? 'Posted' : 'Saved');
@@ -99,21 +105,21 @@ export default function Market({ user }: { user: User }) {
   }
 
   const mode = openListing ? 'show-item has-detail' : route.shopId ? 'show-shop' : '';
-  const goTab = (t: 'browse' | 'selling') => { patch({ mine: t === 'selling' }); route.close(); };
+  const goTab = (t: 'browse' | 'selling' | 'saved') => { patch({ mine: t === 'selling', saved: t === 'saved' }); route.close(); };
   const startChat = (listing: Listing, peerId: string, peerName: string) => {
     openConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
   };
   const openConvo = (c: Convo) => setWindows(ws => [...ws.filter(w => winKey(w) !== winKey(c)), { ...c, min: false }].slice(-3));
-  const tab = filters.mine ? 'selling' : 'browse';
+  const tab = filters.mine ? 'selling' : filters.saved ? 'saved' : 'browse';
   const post = () => setSelling({ listing: null });
 
   return (
-    <>
+    <SavedProvider value={saved}>
       <Header
         user={user}
         tab={tab}
         menuOpen={panel === 'menu'}
-        onHome={() => { patch({ cat: 'All', cond: 'Any', q: '', mine: false, minP: 0, maxP: null }); route.close(); window.scrollTo(0, 0); }}
+        onHome={() => { patch({ cat: 'All', cond: 'Any', q: '', mine: false, saved: false, minP: 0, maxP: null }); route.close(); window.scrollTo(0, 0); }}
         onTab={goTab}
         onSettings={() => { setPanel(null); setSettings(true); }}
         onToggleMenu={() => setPanel(p => (p === 'menu' ? null : 'menu'))}
@@ -144,8 +150,20 @@ export default function Market({ user }: { user: User }) {
                 <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
               </details>
               <div className="page-head">
-                <h1>{filters.mine ? 'Your listings' : 'Recent listings'}</h1>
+                <h1>{filters.mine ? 'Your listings' : filters.saved ? 'Saved' : 'Recent listings'}</h1>
               </div>
+              {filters.mine && drafts.drafts.length > 0 && (
+                <div className="drafts">
+                  <p className="eyebrow">Drafts</p>
+                  {drafts.drafts.map(d => (
+                    <div className="row" key={d.id}>
+                      <span className="grow">{d.form.title || 'Untitled'}<span className="m" style={{ display: 'block' }}>{ago(d.savedAt)}</span></span>
+                      <button className="link" onClick={() => setSelling({ listing: null, draft: d })}>Continue</button>
+                      <button className="link" onClick={() => drafts.remove(d.id)}>Delete</button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <Grid key={JSON.stringify(filters)} items={shown} loaded={loaded} filters={filters} selectedId={openId} onOpen={route.open} onFilters={patch} />
             </>
           )}
@@ -156,7 +174,10 @@ export default function Market({ user }: { user: User }) {
               <ItemDetail
                 key={openListing.id}
                 inCart={cart.ids.includes(String(openListing.id))}
-                onCart={id => { cart.add(id); toast('Added to cart'); }}
+                onCart={id => { cart.add(id); toast('Added to bag'); }}
+                onBuy={id => { cart.add(id); setPanel(null); setCartOpen(true); }}
+                listings={listings}
+                onSimilar={() => setSelling({ listing: null, template: openListing })}
                 onChat={(id, name) => startChat(openListing, id, name)}
                 listing={openListing}
                 user={user}
@@ -172,7 +193,7 @@ export default function Market({ user }: { user: User }) {
         </section>
       </div>
       {selling && (
-        <SellSheet listing={selling.listing} category={filters.cat} user={user} onClose={dismissSell} onSaved={saved} toast={toast} closeRef={closeSell} />
+        <SellSheet listing={selling.listing} template={selling.template} draft={selling.draft} onDraft={drafts.save} onDraftDone={drafts.remove} category={filters.cat} user={user} onClose={dismissSell} onSaved={afterSave} toast={toast} closeRef={closeSell} />
       )}
       {cartOpen && (
         <Cart ids={cart.ids} listings={listings} user={user} onRemove={cart.remove} toast={toast} onClose={() => setCartOpen(false)}
@@ -185,6 +206,6 @@ export default function Market({ user }: { user: User }) {
         onClose={k => setWindows(ws => ws.filter(w => winKey(w) !== k))}
         onChanged={loadChats} toast={toast} />
       <Toast message={message} />
-    </>
+    </SavedProvider>
   );
 }

@@ -4,8 +4,8 @@ import { CONDITIONS } from './categories';
 import Card from './Card';
 
 export type Sort = 'newest' | 'low' | 'high' | 'offers' | 'ending';
-export interface Filters { cat: string; cond: string; q: string; sort: Sort; showSold: boolean; mine: boolean; minP: number; maxP: number | null }
-export const DEFAULT_FILTERS: Filters = { cat: 'All', cond: 'Any', q: '', sort: 'newest', showSold: false, mine: false, minP: 0, maxP: null };
+export interface Filters { cat: string; cond: string; q: string; sort: Sort; showSold: boolean; mine: boolean; saved: boolean; minP: number; maxP: number | null }
+export const DEFAULT_FILTERS: Filters = { cat: 'All', cond: 'Any', q: '', sort: 'newest', showSold: false, mine: false, saved: false, minP: 0, maxP: null };
 export const PAGE_SIZE = 9;
 
 /** Upper end of the price slider: the highest asking price, rounded up to the next 10. */
@@ -16,13 +16,14 @@ export const SORTS: [Sort, string][] = [
   ['newest', 'Newest'], ['low', 'Price: low'], ['high', 'Price: high'], ['offers', 'Most offers'], ['ending', 'Ending soon'],
 ];
 
-export function applyFilters(listings: Listing[], f: Filters, userId: string): Listing[] {
+export function applyFilters(listings: Listing[], f: Filters, userId: string, savedIds: string[] = []): Listing[] {
   const query = f.q.trim().toLowerCase();
   const items = listings.filter(l =>
     (f.showSold || f.mine || l.status !== 'Sold') &&
     (f.cat === 'All' || l.category === f.cat) &&
     (f.cond === 'Any' || l.condition === f.cond) &&
     (!f.mine || l.seller_id === userId) &&
+    (!f.saved || savedIds.includes(String(l.id))) &&
     (l.price == null ? f.minP === 0 : Number(l.price) >= f.minP && (f.maxP == null || Number(l.price) <= f.maxP)) &&
     (!query || (l.title + ' ' + l.description + ' ' + l.category).toLowerCase().includes(query)));
   const price = (l: Listing) => (l.price == null ? Infinity : Number(l.price));

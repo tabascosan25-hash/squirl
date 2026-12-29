@@ -8,8 +8,8 @@ export const STYLES = ['Casual', 'Vintage', 'Formal', 'Streetwear', 'Athletic', 
 /** Drops empty fields. Returns undefined when nothing is set. */
 export function cleanDetails(d: ItemDetails): ItemDetails | undefined {
   const out: ItemDetails = {};
-  const text = (k: 'width' | 'length' | 'gender' | 'brand' | 'size' | 'was_price') => { const v = (d[k] ?? '').trim(); if (v) out[k] = v; };
-  (['width', 'length', 'gender', 'brand', 'size', 'was_price'] as const).forEach(text);
+  const text = (k: 'width' | 'length' | 'gender' | 'brand' | 'size' | 'was_price' | 'color') => { const v = (d[k] ?? '').trim(); if (v) out[k] = v; };
+  (['width', 'length', 'gender', 'brand', 'size', 'was_price', 'color'] as const).forEach(text);
   if (d.type?.length) out.type = d.type;
   if (d.style?.length) out.style = d.style;
   if (d.one_size) { out.one_size = true; delete out.size; }

@@ -8,6 +8,7 @@ const PATHS: Record<string, string> = {
   chat: 'M2 3h12v8H7l-3 3v-3H2z',
   tag: 'M2 2h6l6 6-6 6-6-6z',
   down: 'M8 3v10M4 9l4 4 4-4',
+  heart: 'M8 14S2 10.2 2 6.2A3.2 3.2 0 0 1 8 4.8 3.2 3.2 0 0 1 14 6.2C14 10.2 8 14 8 14z',
   up: 'M8 13V3M4 7l4-4 4 4',
   box: 'M2.5 5L8 2l5.5 3v6L8 14l-5.5-3zM2.5 5L8 8l5.5-3M8 8v6',
   calendar: 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3',

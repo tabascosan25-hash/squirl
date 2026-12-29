@@ -47,8 +47,8 @@ export default function Cart({ ids, listings, user, onRemove, onSent, onClose, t
   }
 
   return (
-    <Sheet title="Cart" headId="cartHead" onClose={onClose}>
-      {lines.length === 0 ? <p className="empty">Your cart is empty.</p> : (
+    <Sheet title="Bag" headId="cartHead" onClose={onClose}>
+      {lines.length === 0 ? <p className="empty">Your bag is empty.</p> : (
         <>
           {[...bySeller.entries()].map(([sellerId, items]) => (
             <div className="section-gap" key={sellerId} style={{ marginBottom: 24 }}>

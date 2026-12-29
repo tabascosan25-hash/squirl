@@ -3,6 +3,8 @@ import { api, type ItemDetails, type Listing, type ListingInput, type User } fro
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { defaultDeadline, toLocalInput } from '../../lib/deadline';
+import type { Draft } from '../../lib/drafts';
+import { showLength, storeLength, useUnit } from '../../lib/units';
 import { userName } from '../../lib/user';
 import { CATEGORIES } from '../listings/categories';
 import { CLOTHING, CLOTHING_TYPES, GENDERS, STYLES, cleanDetails } from '../listings/details';
@@ -10,6 +12,11 @@ import { shrink, type Picked } from './photos';
 
 interface Props {
   listing: Listing | null; // null = new listing
+  /** Start a new listing from this one: same category, condition, brand and tags. */
+  template?: Listing;
+  draft?: Draft;
+  onDraft: (d: Draft) => void;
+  onDraftDone: (id: string) => void;
   category: string;
   user: User;
   onClose: () => void;
@@ -19,21 +26,25 @@ interface Props {
   closeRef: { current: (() => void) | null };
 }
 
-export default function SellSheet({ listing, category, user, onClose, onSaved, toast, closeRef }: Props) {
-  const [initial] = useState(() => ({
+export default function SellSheet({ listing, template, draft, onDraft, onDraftDone, category, user, onClose, onSaved, toast, closeRef }: Props) {
+  const unit = useUnit();
+  const [draftId] = useState(() => draft?.id ?? String(Date.now()));
+  const [initial] = useState(() => draft ? draft.form : ({
     title: listing?.title ?? '',
     price: listing?.price == null ? '' : String(Number(listing.price)),
-    condition: listing?.condition || 'Good',
+    condition: listing?.condition || template?.condition || 'Good',
     deadline: toLocalInput(listing?.offer_deadline ? new Date(listing.offer_deadline) : defaultDeadline()),
-    category: listing ? listing.category : CATEGORIES.includes(category) ? category : '',
+    category: listing ? listing.category : template ? template.category : CATEGORIES.includes(category) ? category : '',
     description: listing?.description ?? '',
     contact: listing?.contact ?? '',
   }));
   const [initialPhotos] = useState<Picked[]>(() =>
     (listing?.photos ?? []).map(path => ({ path, url: api.thumbUrl(path), full: api.photoUrl(path) })));
   const [form, setForm] = useState(initial);
-  const [initialDetails] = useState<ItemDetails>(() => listing?.details ?? {});
+  const [initialDetails] = useState<ItemDetails>(() => draft?.details ?? listing?.details ?? (template?.details ? { brand: template.details.brand, gender: template.details.gender, type: template.details.type, style: template.details.style } : {}));
   const [details, setDetails] = useState<ItemDetails>(initialDetails);
+  const [wl, setWl] = useState(() => ({ width: showLength(initialDetails.width, unit), length: showLength(initialDetails.length, unit) }));
+  const withSizes = (d: ItemDetails): ItemDetails => ({ ...d, width: storeLength(wl.width, unit), length: storeLength(wl.length, unit) });
   const setD = (patch: Partial<ItemDetails>) => setDetails(d => ({ ...d, ...patch }));
   const toggle = (key: 'type' | 'style', v: string) => setD({ [key]: (details[key] ?? []).includes(v) ? (details[key] ?? []).filter(x => x !== v) : [...(details[key] ?? []), v] });
   const [picked, setPicked] = useState(initialPhotos);
@@ -50,10 +61,16 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
   });
 
   function requestClose() {
-    const dirty = JSON.stringify(form) !== JSON.stringify(initial) || JSON.stringify(details) !== JSON.stringify(initialDetails) || picked.length !== initialPhotos.length || picked.some((p, i) => p !== initialPhotos[i]);
+    const dirty = JSON.stringify(form) !== JSON.stringify(initial) || JSON.stringify(withSizes(details)) !== JSON.stringify(withSizes(initialDetails)) || picked.length !== initialPhotos.length || picked.some((p, i) => p !== initialPhotos[i]);
     if (!dirty || confirm('Discard what you typed?')) onClose();
   }
   closeRef.current = requestClose;
+
+  function saveDraft() {
+    onDraft({ id: draftId, savedAt: new Date().toISOString(), form, details: withSizes(details) });
+    toast('Draft saved');
+    onClose();
+  }
 
   async function addFiles(e: ChangeEvent<HTMLInputElement>) {
     const input = e.target;
@@ -89,7 +106,9 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
         title, price: form.price === '' ? null : Number(form.price), obo: true, offer_deadline: deadline.toISOString(),
         category: form.category, condition: form.condition, description: form.description.trim(), contact: form.contact.trim(), photos,
       };
-      const clean = cleanDetails(form.category === CLOTHING ? details : { width: details.width, length: details.length, brand: details.brand, was_price: details.was_price });
+      const clean = cleanDetails(form.category === CLOTHING
+        ? { ...details, width: undefined, length: undefined }
+        : withSizes({ brand: details.brand, was_price: details.was_price, color: details.color }));
       if (clean) row.details = clean;
       else if (listing?.details) row.details = {};
       if (listing) {
@@ -98,6 +117,7 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
       } else {
         await api.createListing({ seller_name: userName(user), ...row });
       }
+      onDraftDone(draftId);
       await onSaved(!listing);
     } catch (err) {
       setError((listing ? 'Could not save: ' : 'Could not post: ') + (err as Error).message);
@@ -143,12 +163,17 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
 </div>
         <div className="two">
           <div className="field"><label htmlFor="fWas">Original price ($)</label><input type="number" id="fWas" min="0" step="1" inputMode="decimal" placeholder="If reduced" value={details.was_price ?? ''} onChange={e => setD({ was_price: e.target.value })} /></div>
-          {form.category !== CLOTHING && <div className="field"><label htmlFor="fBrand2">Brand</label><input type="text" id="fBrand2" maxLength={60} value={details.brand ?? ''} onChange={e => setD({ brand: e.target.value })} /></div>}
+          <div className="field"><label htmlFor="fColor">Color</label><input type="text" id="fColor" maxLength={30} value={details.color ?? ''} onChange={e => setD({ color: e.target.value })} /></div>
         </div>
-        <div className="two">
-          <div className="field"><label htmlFor="fW">Width (in)</label><input type="text" id="fW" inputMode="decimal" maxLength={8} value={details.width ?? ''} onChange={e => setD({ width: e.target.value })} /></div>
-          <div className="field"><label htmlFor="fL">Length (in)</label><input type="text" id="fL" inputMode="decimal" maxLength={8} value={details.length ?? ''} onChange={e => setD({ length: e.target.value })} /></div>
-        </div>
+        {form.category !== CLOTHING && (
+          <>
+            <div className="field"><label htmlFor="fBrand2">Brand</label><input type="text" id="fBrand2" maxLength={60} value={details.brand ?? ''} onChange={e => setD({ brand: e.target.value })} /></div>
+            <div className="two">
+              <div className="field"><label htmlFor="fW">Width ({unit})</label><input type="text" id="fW" inputMode="decimal" maxLength={8} value={wl.width} onChange={e => setWl(v => ({ ...v, width: e.target.value }))} /></div>
+              <div className="field"><label htmlFor="fL">Length ({unit})</label><input type="text" id="fL" inputMode="decimal" maxLength={8} value={wl.length} onChange={e => setWl(v => ({ ...v, length: e.target.value }))} /></div>
+            </div>
+          </>
+        )}
         {form.category === CLOTHING && (
           <>
             <fieldset className="field checks"><legend>For</legend>
@@ -171,6 +196,8 @@ export default function SellSheet({ listing, category, user, onClose, onSaved, t
         <div className="field"><label htmlFor="fContact">Contact</label><input type="text" id="fContact" maxLength={100} placeholder="@your_ig" {...bind('contact')} /></div>
         {error && <div className="err">{error}</div>}
         <button className="btn form full" type="submit" disabled={!!busy}>{busy || (listing ? 'Save changes' : 'Post listing')}</button>
+        {!listing && <button className="btn outline form full" type="button" disabled={!!busy} onClick={saveDraft}>Save draft</button>}
+        {!listing && <p className="help">Drafts stay on this device. Photos aren't kept.</p>}
       </form>
     </Sheet>
   );
