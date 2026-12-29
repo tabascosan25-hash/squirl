@@ -151,7 +151,7 @@ export default function ItemDetail({ listing: l, listings, onChat, inCart, onCar
 
       {buyable && (
         <>
-          <div className="act-row">
+          <div className="act-row pin">
             <button className="btn offer" aria-expanded={offerOpen} onClick={() => setOfferOpen(o => !o)}>Make an offer</button>
             <button className="btn outline" disabled={inCart} onClick={() => onCart(String(l.id))}>{inCart ? 'In bag' : 'Add to bag'}</button>
           </div>

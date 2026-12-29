@@ -14,7 +14,7 @@ export default function Gate({ error, onError }: { error: string; onError: (msg:
   return (
     <section className="gate">
       <div className="gate-intro">
-        <span className="logo">squirl</span>
+        <span className="logo"><img src="/icons/squirl-logo.png" alt="squirl" /></span>
         <div>
           <p className="eyebrow">DePauw's campus thrift marketplace</p>
           <h1>Sell quick in real life.</h1>

@@ -11,6 +11,7 @@ import NotificationBell from './features/notifications/NotificationBell';
 import { disablePush } from './features/notifications/push';
 import { useNotifications } from './features/notifications/useNotifications';
 import Icon from './components/Icon';
+import { CATEGORIES } from './features/listings/categories';
 import Cart from './features/cart/Cart';
 import { SavedProvider } from './lib/SavedContext';
 import { useSaved } from './lib/saved';
@@ -20,6 +21,7 @@ import SellSheet from './features/sell/SellSheet';
 import NotifySettings from './features/settings/NotifySettings';
 import Shop from './features/shop/Shop';
 import Header from './Header';
+import { BottomNav, FiltersSheet, MeScreen, MessagesScreen, type Screen, type TabKey } from './features/mobile/MobileScreens';
 import { useCart } from './lib/cart';
 import { useItemRoute } from './lib/useItemRoute';
 
@@ -43,9 +45,12 @@ export default function Market({ user }: { user: User }) {
   const [windows, setWindows] = useState<ChatWindow[]>([]);
   const [settings, setSettings] = useState(false);
   const [hideFilters, setHideFilters] = useState(false);
+  const [screen, setScreen] = useState<Screen>(null);
+  const [thread, setThread] = useState<Convo | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const openListing = listings.find(l => String(l.id) === route.itemId);
-  const overlayOpen = !!selling || settings || cartOpen;
+  const overlayOpen = !!selling || settings || cartOpen || filtersOpen;
   const openId = openListing ? String(openListing.id) : null;
   const shown = applyFilters(listings, filters, user.id, saved.ids);
   const patch = useCallback((p: Partial<Filters>) => setFilters(f => ({ ...f, ...p })), []);
@@ -62,6 +67,13 @@ export default function Market({ user }: { user: User }) {
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refresh, loadNotifications]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width:1024px)');
+    const on = () => { if (mq.matches) { setScreen(null); setFiltersOpen(false); } };
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = overlayOpen ? 'hidden' : '';
@@ -107,11 +119,20 @@ export default function Market({ user }: { user: User }) {
   }
 
   const mode = openListing ? 'show-item has-detail' : route.shopId ? 'show-shop' : '';
-  const goTab = (t: 'browse' | 'selling' | 'saved') => { patch({ mine: t === 'selling', saved: t === 'saved' }); route.close(); };
+  const goTab = (t: 'browse' | 'selling' | 'saved') => { patch({ mine: t === 'selling', saved: t === 'saved' }); setScreen(null); route.close(); };
   const startChat = (listing: Listing, peerId: string, peerName: string) => {
     openConvo({ listingId: String(listing.id), title: listing.title, peerId, peerName });
   };
-  const openConvo = (c: Convo) => setWindows(ws => [...ws.filter(w => winKey(w) !== winKey(c)), { ...c, min: false }].slice(-3));
+  const openConvo = (c: Convo) => {
+    if (!window.matchMedia('(min-width:1024px)').matches) { setThread(c); setScreen('messages'); route.close(); return; }
+    setWindows(ws => [...ws.filter(w => winKey(w) !== winKey(c)), { ...c, min: false }].slice(-3));
+  };
+  const bottomTab: TabKey = screen ?? (filters.saved ? 'saved' : filters.mine ? 'me' : 'browse');
+  const goBottom = (t: TabKey) => {
+    setThread(null); route.close();
+    if (t === 'messages' || t === 'me') { setScreen(t); patch({ mine: false, saved: false }); void loadChats(); return; }
+    setScreen(null); patch({ mine: false, saved: t === 'saved' });
+  };
   const tab = filters.mine ? 'selling' : filters.saved ? 'saved' : 'browse';
   const post = () => setSelling({ listing: null });
 
@@ -140,20 +161,28 @@ export default function Market({ user }: { user: User }) {
           />
         }
       />
-      <div className={'shell ' + mode + (hideFilters ? ' no-filters' : '')}>
+      <div className={'shell ' + mode + (hideFilters ? ' no-filters' : '') + (screen ? ' has-screen' : '')}>
         <aside className="col-filters" aria-label="Search and filters">
           <button className="iconbtn bare only-desktop filters-toggle" aria-label={hideFilters ? 'Show filters' : 'Hide filters'} aria-expanded={!hideFilters} onClick={() => setHideFilters(h => !h)}><Icon name={hideFilters ? 'menu' : 'close'} size={20} /></button>
           <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
         </aside>
         <main className="col-main">
-          {route.shopId ? (
+          {screen === 'messages' ? (
+            <MessagesScreen threads={chat.threads} convo={thread} user={user} onOpen={setThread} onBack={() => setThread(null)} onChanged={loadChats} toast={toast} />
+          ) : screen === 'me' ? (
+            <MeScreen user={user} mineCount={listings.filter(l => l.seller_id === user.id).length} draftCount={drafts.drafts.length} onPost={post}
+              onListings={() => { setScreen(null); patch({ mine: true, saved: false }); }} onSettings={() => setSettings(true)} onSignOut={signOut} />
+          ) : route.shopId ? (
             <Shop sellerId={route.shopId} listings={listings} selectedId={openId} isMe={route.shopId === user.id} onOpen={route.open} onBack={route.close} />
           ) : (
             <>
-              <details className="mobile-filters">
-                <summary>Search, sort and filters</summary>
-                <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={route.open} onShop={route.openShop} onPost={post} />
-              </details>
+              <div className="m-search only-mobile">
+                <label className="search"><Icon name="search" /><input type="search" placeholder="Fridge, lamp, textbook" autoComplete="off" aria-label="Search" value={filters.q} onChange={e => patch({ q: e.target.value })} /></label>
+                <button className="iconbtn m-filter-btn" aria-label="Filters" onClick={() => setFiltersOpen(true)}><Icon name="menu" /></button>
+              </div>
+              <nav className="m-cats only-mobile" aria-label="Categories">
+                {['All', ...CATEGORIES].map(c => <button key={c} aria-current={filters.cat === c ? 'page' : undefined} onClick={() => patch({ cat: c })}>{c}</button>)}
+              </nav>
               <div className="page-head">
                 <h1>{filters.mine ? 'Your listings' : filters.saved ? 'Saved' : 'Recent listings'}</h1>
               </div>
@@ -197,6 +226,12 @@ export default function Market({ user }: { user: User }) {
           </div>
         </section>
       </div>
+      {!openListing && !selling && <BottomNav active={bottomTab} unread={chat.unread} onTab={goBottom} onSell={post} />}
+      {filtersOpen && (
+        <FiltersSheet count={shown.length} onClose={() => setFiltersOpen(false)}>
+          <FilterPanel listings={listings} filters={filters} onFilters={patch} onOpen={id => { setFiltersOpen(false); route.open(id); }} onShop={id => { setFiltersOpen(false); route.openShop(id); }} onPost={post} />
+        </FiltersSheet>
+      )}
       {selling && (
         <SellSheet listing={selling.listing} template={selling.template} draft={selling.draft} onDraft={drafts.save} onDraftDone={drafts.remove} category={filters.cat} user={user} onClose={dismissSell} onSaved={afterSave} toast={toast} closeRef={closeSell} />
       )}

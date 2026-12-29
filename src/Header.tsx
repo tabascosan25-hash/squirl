@@ -38,7 +38,7 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
     <div className="top-wrap" ref={wrap}>
     <header className="top">
       <div className="top-l">
-        <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>squirl</a>
+        <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}><img src="/icons/squirl-logo.png" alt="squirl" /></a>
         <nav className="nav" aria-label="Main">
           <button aria-current={tab === 'browse' ? 'page' : undefined} onClick={() => onTab('browse')}>Browse</button>
           <button aria-current={tab === 'saved' ? 'page' : undefined} onClick={() => onTab('saved')}>Saved</button>
