@@ -21,7 +21,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 export default function FilterPanel({ listings, filters, onFilters, onOpen, onShop, onPost }: Props) {
   const sellers = topSellers(listings);
   const offered = justOffered(listings);
-  const { q, cat, cond, showSold, minP } = filters;
+  const { q, cond, showSold, minP } = filters;
   const bound = priceBound(listings);
   const maxP = Math.min(filters.maxP ?? bound, bound);
   const lo = Math.min(minP, maxP);
@@ -33,11 +33,6 @@ export default function FilterPanel({ listings, filters, onFilters, onOpen, onSh
           <input type="search" placeholder="Fridge, lamp, textbook" autoComplete="off" aria-label="Search"
             value={q} onChange={e => onFilters({ q: e.target.value })} />
         </div>
-      </Group>
-      <Group label="Categories">
-        <ul className="plain" aria-label="Category">
-          {['All', ...CATEGORIES].map(c => <li key={c}><button aria-pressed={cat === c} onClick={() => onFilters({ cat: c })}>{c}</button></li>)}
-        </ul>
       </Group>
       <Group label="Price">
         <div className="dual">

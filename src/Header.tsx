@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { User } from './api';
 import Icon from './components/Icon';
+import { CATEGORIES } from './features/listings/categories';
 import { initials } from './lib/format';
 import { userName } from './lib/user';
 
@@ -16,12 +17,25 @@ interface Props {
   onPost: () => void;
   cartCount: number;
   onCart: () => void;
+  cat: string;
+  onCat: (cat: string) => void;
   bell: ReactNode;
 }
 
-export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, cartCount, onCart, bell }: Props) {
+export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings, onToggleMenu, onSignOut, onPost, cartCount, onCart, cat, onCat, bell }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--top-h', el.offsetHeight + 'px');
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const picture = user.user_metadata?.avatar_url;
   return (
+    <div className="top-wrap" ref={wrap}>
     <header className="top">
       <div className="top-l">
         <a className="logo" href="#" onClick={e => { e.preventDefault(); onHome(); }}>squirl</a>
@@ -51,5 +65,9 @@ export default function Header({ user, tab, menuOpen, onHome, onTab, onSettings,
         </div>
       )}
     </header>
+    <nav className="cats" aria-label="Categories">
+      {['All', ...CATEGORIES].map(c => <button key={c} aria-current={tab === 'browse' && cat === c ? 'page' : undefined} onClick={() => onCat(c)}>{c}</button>)}
+    </nav>
+    </div>
   );
 }

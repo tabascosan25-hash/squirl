@@ -126,6 +126,8 @@ export default function Market({ user }: { user: User }) {
         onSignOut={signOut}
         onPost={post}
         cartCount={cart.ids.length}
+        cat={filters.cat}
+        onCat={c => { patch({ cat: c, mine: false, saved: false }); route.close(); }}
         onCart={() => { setPanel(null); setCartOpen(true); }}
         bell={
           <NotificationBell
