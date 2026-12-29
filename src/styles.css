@@ -393,3 +393,4 @@ button.row:hover,.dock-row:hover{padding-left:6px}
   .dock-box{height:min(560px,calc(100dvh - 24px))}
   .toast{bottom:auto;top:72px;z-index:60}
 }
+.gate-box .fine a{display:inline-block;min-height:44px;line-height:44px}
