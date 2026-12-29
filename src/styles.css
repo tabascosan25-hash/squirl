@@ -521,7 +521,7 @@ html{overflow-y:scroll}
   .m-thread .chat-panel,.m-thread>section{flex:1;min-height:0}
   .m-filters{display:flex;flex-direction:column;position:fixed;inset:0;z-index:70;background:var(--sq-paper);padding:0 var(--sq-s4)}
   .m-filters .m-body{flex:1;overflow:auto}
-  .m-foot{padding:var(--sq-s3) 0}
+  .m-foot{padding:var(--sq-s3) 0 var(--sq-s4);border-top:1px solid var(--sq-line)}
   .has-screen .col-detail{display:none}
   .show-item .col-detail{padding-bottom:96px}
   .act-row.pin{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;padding:var(--sq-s3) var(--sq-s4);background:var(--sq-paper);border-top:1px solid var(--sq-line)}
